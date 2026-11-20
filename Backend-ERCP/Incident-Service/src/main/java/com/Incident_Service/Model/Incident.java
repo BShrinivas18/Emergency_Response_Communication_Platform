@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name="incidents")
+@Table(name = "incidents", indexes = @Index(name = "incident_erss_due_idx", columnList = "erss_next_attempt_at"))
 public class Incident {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,6 +25,6 @@ public class Incident {
     private IncidentStatus status;
     private Integer victimId;
     private String reportedAddress;
-
-
+    @Embedded
+    private ErssHandoff erssHandoff;
 }

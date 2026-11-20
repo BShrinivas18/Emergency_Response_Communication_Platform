@@ -3,6 +3,7 @@ import { authGuard } from './core/auth-gaurd/auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./modules/public/landing/landing.component').then(m => m.LandingComponent) },
+  { path: 'erss-simulator', loadComponent: () => import('./modules/public/landing/erss-simulator.component').then(m => m.ErssSimulatorComponent) },
   { path: 'incident-tracking', loadComponent: () => import('./modules/emergency/dashboard/dashboard.component').then(m => m.DashboardComponent) },
   { path: 'login', loadComponent: () => import('./modules/public/login/login.component').then(m => m.LoginComponent) },
   { path: 'access-denied', loadComponent: () => import('./core/access-denied/access-denied.component').then(m => m.AccessDeniedComponent) },

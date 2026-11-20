@@ -19,8 +19,15 @@ export interface Incident {
     // description?: string;
    timestamp?: Date;
     responderIds: number[];
+    erssHandoff?: ErssHandoff;
 
   }
+
+export interface ErssHandoff {
+  state: 'QUEUED' | 'RETRYING' | 'SIMULATOR_ACKNOWLEDGED';
+  simulatorReference: string | null;
+  acknowledgedAt: string | null;
+}
   
   export enum IncidentType {
     MEDICAL_EMERGENCY = 'Medical Emergency',

@@ -6,6 +6,8 @@ import { EmergencyService } from './core/services/emergency.service';
 import { IncidentType, Incident } from './shared/models/incident.model';
 import { Role } from './shared/models/user.model';
 import { LandingComponent } from './modules/public/landing/landing.component';
+import { ErssSimulatorComponent } from './modules/public/landing/erss-simulator.component';
+import { provideRouter } from '@angular/router';
 import { IncidentReportModalComponent } from './shared/components/incident-modal/incident-modal.component';
 import { LocationService } from './core/services/location.service';
 import { FormBuilder } from '@angular/forms';
@@ -20,6 +22,41 @@ import { ResponderFormComponent } from './modules/admin/responder-management/res
 const incident: Incident = {incidentId: 0, type: IncidentType.SOS_REQUEST, status: 'NEW',
   victimName: '', victimContact: '', responderIds: [],
   incidentLocation: {latitude: 12, longitude: 77}, victimLocation: {latitude: 12, longitude: 77}};
+
+describe('ERSS simulator', () => {
+  it('keeps the real call option and retries the same fictional report until receipt', async () => {
+    TestBed.configureTestingModule({
+      imports: [ErssSimulatorComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    });
+    const fixture = TestBed.createComponent(ErssSimulatorComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    const http = TestBed.inject(HttpTestingController);
+    const url = `${API_ORIGIN}/incidents/erss-simulator`;
+    fixture.detectChanges();
+    expect(view.querySelector('a[href="tel:112"]')).not.toBeNull();
+
+    const first = fixture.componentInstance.submit();
+    const request = http.expectOne(url);
+    expect(request.request.body.incidentLocation).toEqual({address: 'Training site, North Gate'});
+    request.flush({}, {status: 503, statusText: 'Unavailable'});
+    await first;
+    fixture.detectChanges();
+    expect(fixture.componentInstance.receipt).toBeUndefined();
+    expect(view.textContent).toContain('Receipt could not be confirmed');
+
+    const retry = fixture.componentInstance.submit();
+    const repeated = http.expectOne(url);
+    expect(repeated.request.body.requestId).toBe(request.request.body.requestId);
+    repeated.flush({incidentId: 63, erssHandoff: {state: 'QUEUED', simulatorReference: null, acknowledgedAt: null}});
+    await retry;
+    fixture.detectChanges();
+    expect(view.textContent).toContain('#63');
+    expect(view.textContent).toContain('Queued for the simulator');
+    expect(view.textContent).not.toContain('Simulator acknowledged');
+    http.verify();
+  });
+});
 
 describe('Stabilization: HTTP acknowledgement', () => {
   let service: EmergencyService;

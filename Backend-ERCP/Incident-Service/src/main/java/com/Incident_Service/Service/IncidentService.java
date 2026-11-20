@@ -7,15 +7,16 @@ import com.Incident_Service.FeignClient.LocationServiceClient;
 import com.Incident_Service.FeignClient.LogServiceClient;
 import com.Incident_Service.FeignClient.ResponderServiceClient;
 import com.Incident_Service.FeignClient.VictimServiceClient;
+import com.Incident_Service.Model.ErssHandoff;
 import com.Incident_Service.Model.Incident;
 import com.Incident_Service.Repository.IncidentRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
-import javax.xml.stream.Location;
-import javax.xml.stream.Location;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -66,11 +67,7 @@ public class IncidentService {
         }
         // Repository transaction commits before any downstream dispatch/logging call.
         incident = incidentRepository.saveAndFlush(incident);
-        IncidentDTO receipt = new IncidentDTO();
-        receipt.setIncidentId(incident.getIncidentId());
-        receipt.setType(incident.getType());
-        receipt.setTimestamp(incident.getTimestamp());
-        receipt.setStatus(incident.getStatus());
+        IncidentDTO receipt = baseReceipt(incident);
         receipt.setIncidentLocation(withReportedAddress(location, incident));
         // Best effort only. A durable retry/outbox is a separately reviewed follow-up.
         try { logIncident(incident, location); }
@@ -178,6 +175,9 @@ public class IncidentService {
     public void updateIncidentStatus(int incidentId, IncidentStatus status) {
 
         Incident incident = incidentRepository.findById(incidentId).orElseThrow(()-> new RuntimeException("Incident not found"));
+        if (incident.getErssHandoff() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Platform dispatch is unavailable for simulator reports");
+        }
         incident.setStatus(status);
 
 
@@ -191,11 +191,7 @@ public class IncidentService {
     public List<IncidentDTO> getIncidentsByVictimId(Integer victimId) {
         return incidentRepository.findByVictimId(victimId).stream()
                 .map(incident -> {
-                    IncidentDTO dto = new IncidentDTO();
-                    dto.setIncidentId(incident.getIncidentId());
-                    dto.setType(incident.getType());
-                    dto.setTimestamp(incident.getTimestamp());
-                    dto.setStatus(incident.getStatus());
+                    IncidentDTO dto = baseReceipt(incident);
                     dto.setIncidentLocation(withReportedAddress(locationServiceClient.getLocationById(incident.getLocationId()), incident));
 //                    dto.setIncidentLocationId(incident.getLocationId());
                     dto.setVictimId(incident.getVictimId());
@@ -205,11 +201,8 @@ public class IncidentService {
     }
 
     private IncidentDTO convertToDTO(Incident incident) {
-        IncidentDTO dto = new IncidentDTO();
-        dto.setIncidentId(incident.getIncidentId());
-        dto.setType(incident.getType());
-        dto.setTimestamp(incident.getTimestamp());
-        dto.setStatus(incident.getStatus());
+        IncidentDTO dto = baseReceipt(incident);
+        if (incident.getErssHandoff() != null) return dto;
         dto.setIncidentLocation(withReportedAddress(locationServiceClient.getLocationById(incident.getLocationId()), incident));
 
         // Fetch additional details from other services
@@ -229,6 +222,20 @@ public class IncidentService {
                 .map(ResponderDTO::getResponderId)
                 .collect(Collectors.toList()));
 
+        return dto;
+    }
+
+    static IncidentDTO baseReceipt(Incident incident) {
+        IncidentDTO dto = new IncidentDTO();
+        dto.setIncidentId(incident.getIncidentId());
+        dto.setType(incident.getType());
+        dto.setTimestamp(incident.getTimestamp());
+        dto.setStatus(incident.getStatus());
+        ErssHandoff handoff = incident.getErssHandoff();
+        if (handoff != null) {
+            dto.setIncidentLocation(new LocationDTO(0, handoff.getLatitude(), handoff.getLongitude(), incident.getReportedAddress()));
+            dto.setErssHandoff(new ErssHandoffDTO(handoff));
+        }
         return dto;
     }
 

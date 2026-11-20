@@ -20,7 +20,7 @@ public class JwtFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         return "POST".equals(request.getMethod()) &&
-            ("/login".equals(path) || "/incidents/create".equals(path));
+            ("/login".equals(path) || "/incidents/create".equals(path) || "/incidents/erss-simulator".equals(path));
     }
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)

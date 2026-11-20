@@ -22,17 +22,29 @@
               <td>{{ incident.incidentId }}</td>
               <td>{{ incident.type }}</td>
               <td>{{ incident.incidentLocation.address }}</td>
-              <td>{{ incident.status }}</td>
+              <td>
+                @if (incident.erssHandoff; as handoff) {
+                  @switch (handoff.state) {
+                    @case ('QUEUED') { Simulator handoff queued }
+                    @case ('RETRYING') { Retrying simulator handoff }
+                    @case ('SIMULATOR_ACKNOWLEDGED') {
+                      Simulator acknowledged
+                      <div><small class="text-break">{{ handoff.simulatorReference }}</small></div>
+                    }
+                  }
+                } @else {
+                  {{ incident.status }}
+                }
+              </td>
               <td>{{ incident.timestamp | date:'medium' }}</td>
               
               <td>
-                <button class="btn btn-primary" (click)="onViewLogs(incident.incidentId)">
-                  View Logs
-                </button>
+                @if (!incident.erssHandoff) {
+                  <button class="btn btn-primary" (click)="onViewLogs(incident.incidentId)">View Logs</button>
+                }
               </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-    

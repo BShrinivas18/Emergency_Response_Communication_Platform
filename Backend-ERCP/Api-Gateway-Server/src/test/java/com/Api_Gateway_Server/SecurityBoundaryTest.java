@@ -111,6 +111,13 @@ class SecurityBoundaryTest {
         mvc.perform(post("/incidents/create").header("Authorization","Bearer stale")).andExpect(status().isNotFound());
         verifyNoInteractions(jwt);
     }
+    @Test void simulatorIntakeAllowsOnlyTheExactPublicPost() throws Exception {
+        mvc.perform(post("/incidents/erss-simulator").header("Authorization", "Bearer stale"))
+            .andExpect(status().isNotFound());
+        mvc.perform(get("/incidents/erss-simulator")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/incidents/erss-simulator/1")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(jwt);
+    }
     @Test void corsRejectsUnknownOriginAndAllowsConfiguredOrigin() throws Exception {
         mvc.perform(options("/login").header("Origin","https://untrusted.example").header("Access-Control-Request-Method","POST")).andExpect(status().isForbidden());
         mvc.perform(options("/login").header("Origin","http://localhost:4200").header("Access-Control-Request-Method","POST"))

@@ -3,6 +3,7 @@ package com.Incident_Service.Dto;
 import com.Incident_Service.Enums.IncidentStatus;
 import com.Incident_Service.Enums.IncidentType;
 import com.Incident_Service.Model.Incident;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -45,4 +46,7 @@ public class IncidentDTO {
     private LocationDTO victimLocation;
     // Responder details
     private List<Integer> responderIds = new ArrayList<>();
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private ErssHandoffDTO erssHandoff;
 }

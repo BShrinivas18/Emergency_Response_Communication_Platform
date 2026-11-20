@@ -1,9 +1,15 @@
 param(
  [string[]]$Services = @('Eureka-Server','Api-Gateway-Server','Incident-Service','Responder-Service','Victim-Service','Location-Service','Log-Service','User-Service'),
  [switch]$SkipBuild,
- [ValidatePattern('^ercp(_[a-z0-9]{1,24})?$')][string]$DatabasePrefix = 'ercp'
+ [ValidatePattern('^ercp(_[a-z0-9]{1,24})?$')][string]$DatabasePrefix = 'ercp',
+ [switch]$ErssSimulator,
+ [switch]$SimulateErssOutage
 )
 $ErrorActionPreference = 'Stop'
+if ($ErssSimulator -and !$PSBoundParameters.ContainsKey('DatabasePrefix')) { $DatabasePrefix = 'ercp_ersssim' }
+if ($SimulateErssOutage -and !$ErssSimulator) { throw 'SimulateErssOutage requires ErssSimulator.' }
+$env:ERCP_ERSS_SIMULATOR_ENABLED = ([bool]$ErssSimulator).ToString().ToLowerInvariant()
+$env:ERCP_ERSS_SIMULATOR_AVAILABLE = (!$SimulateErssOutage).ToString().ToLowerInvariant()
 $root = Split-Path $PSScriptRoot -Parent
 $state = Join-Path $root '.local-run'
 $secrets = Get-Content (Join-Path $state 'secrets.json') -Raw | ConvertFrom-Json
