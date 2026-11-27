@@ -1,5 +1,6 @@
 package com.Incident_Service.Controller;
 
+import com.Incident_Service.Dto.DispatchContext;
 import com.Incident_Service.Dto.IncidentDTO;
 import com.Incident_Service.Enums.IncidentStatus;
 import com.Incident_Service.Model.Incident;
@@ -56,6 +57,11 @@ public class IncidentController {
         return incidentService.getIncidentById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/dispatch-context")
+    public ResponseEntity<DispatchContext> getDispatchContext(@PathVariable int id) {
+        return ResponseEntity.of(incidentService.getDispatchContext(id));
     }
 
 //    @PreAuthorize("hasRole('USER')")

@@ -118,6 +118,13 @@ class SecurityBoundaryTest {
         mvc.perform(post("/incidents/erss-simulator/1")).andExpect(status().isUnauthorized());
         verifyNoInteractions(jwt);
     }
+    @Test void dispatchContextAndBatchLocationsAreServiceInternal() throws Exception {
+        mvc.perform(get("/incidents/42/dispatch-context").with(user("admin").roles("ADMIN")))
+            .andExpect(status().isForbidden());
+        mvc.perform(post("/locations/lookup").with(user("admin").roles("ADMIN"))
+                .contentType("application/json").content("[1,2]"))
+            .andExpect(status().isForbidden());
+    }
     @Test void corsRejectsUnknownOriginAndAllowsConfiguredOrigin() throws Exception {
         mvc.perform(options("/login").header("Origin","https://untrusted.example").header("Access-Control-Request-Method","POST")).andExpect(status().isForbidden());
         mvc.perform(options("/login").header("Origin","http://localhost:4200").header("Access-Control-Request-Method","POST"))

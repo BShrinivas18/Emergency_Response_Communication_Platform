@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ResponderService, ResponderType } from '../../../core/services/responder.service';
@@ -61,8 +62,16 @@ export class IncidentComponent implements OnInit {
     this.responders.requestAdditionalResponders(this.incident.incidentId, type)
       .pipe(timeout(15000), finalize(() => this.requestPending = false))
       .subscribe({
-        next: () => this.requestMessage = 'Request processed. Additional assignment has yet to be confirmed here.',
-        error: () => this.requestMessage = 'Could not confirm the request. Check with your dispatcher before retrying.'
+        next: () => this.requestMessage = 'An additional responder was assigned.',
+        error: error => {
+          if (error instanceof HttpErrorResponse && error.status === 409) {
+            this.requestMessage = 'No additional responder of that type is available.';
+          } else if (error instanceof HttpErrorResponse && error.status === 422) {
+            this.requestMessage = 'This incident is unavailable for additional assignment.';
+          } else {
+            this.requestMessage = 'Could not confirm the request. Check with your dispatcher before retrying.';
+          }
+        }
       });
   }
 }

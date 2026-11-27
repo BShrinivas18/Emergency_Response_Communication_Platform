@@ -231,6 +231,30 @@ describe('Stabilization: responder history', () => {
     component.responder=existing; component.ngOnInit(); component.handleSubmit();
     expect(service.updateResponder.calls.mostRecent().args[1].status).toBe('ASSIGNED');
   });
+  it('saves a response point before creating the responder and accepts zero coordinates', () => {
+    const point = new Subject<number>();
+    const created = {responderId: 8, locationId: 91};
+    const service = {
+      saveResponsePoint: jasmine.createSpy().and.returnValue(point),
+      createResponder: jasmine.createSpy().and.returnValue(of(created))
+    };
+    const dialog = {close: jasmine.createSpy()};
+    const component = new ResponderFormComponent(dialog as any, service as any);
+    component.stationLocation = 'Training station';
+    component.latitude = 0;
+    component.handleSubmit();
+    expect(component.error).toContain('Enter both');
+    expect(service.saveResponsePoint).not.toHaveBeenCalled();
+
+    component.longitude = 77;
+    component.handleSubmit();
+    expect(service.saveResponsePoint).toHaveBeenCalledOnceWith(0, 77, 'Training station');
+    expect(service.createResponder).not.toHaveBeenCalled();
+    point.next(91);
+    point.complete();
+    expect(service.createResponder).toHaveBeenCalledWith(jasmine.objectContaining({locationId: 91}));
+    expect(dialog.close).toHaveBeenCalledWith(created);
+  });
   it('profile waits for persisted status and preserves previous status on failure', () => {
     const response = new Subject<any>(); const service = {updateStatus:jasmine.createSpy().and.returnValue(response)};
     const component = new ProfileHeaderComponent(service as any, {} as any);

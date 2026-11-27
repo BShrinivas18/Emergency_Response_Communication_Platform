@@ -70,9 +70,9 @@ public class IncidentService {
         IncidentDTO receipt = baseReceipt(incident);
         receipt.setIncidentLocation(withReportedAddress(location, incident));
         // Best effort only. A durable retry/outbox is a separately reviewed follow-up.
-        try { logIncident(incident, location); }
+        try { logIncident(incident); }
         catch (RuntimeException e) { log.warn("Incident stored; audit delivery not confirmed"); }
-        try { assignResponder(incident); }
+        try { responderServiceClient.assignResponder(new DispatchContext(incident, location)); }
         catch (RuntimeException e) { log.warn("Incident stored; dispatch not confirmed"); }
         return receipt;
     }
@@ -139,7 +139,7 @@ public class IncidentService {
         return victimServiceClient.createVictim(victim).getVictimId();
     }
 
-    private void logIncident(Incident incident, LocationDTO location) {
+    private void logIncident(Incident incident) {
         LogDTO log = new LogDTO();
         log.setStatusUpdate("Incident stored; responder assignment unconfirmed");
         log.setTimestamp(LocalDateTime.now());
@@ -147,9 +147,8 @@ public class IncidentService {
         logServiceClient.createLog(log);
     }
 
-    private void assignResponder(Incident incident) {
-        // Call responder service to assign an appropriate responder
-        responderServiceClient.assignResponder(incident);
+    public Optional<DispatchContext> getDispatchContext(int id) {
+        return incidentRepository.findById(id).map(incident -> new DispatchContext(incident, null));
     }
 
     public IncidentStatus getIncidentStatus(Integer id) {

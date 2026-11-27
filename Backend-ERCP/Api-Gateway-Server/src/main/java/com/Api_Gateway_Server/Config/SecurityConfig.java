@@ -63,6 +63,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/user/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/responders/{id}/history").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))
+                        .requestMatchers(HttpMethod.GET, "/incidents/{id}/dispatch-context").denyAll()
+                        .requestMatchers(HttpMethod.POST, "/locations/lookup").denyAll()
                         .requestMatchers(HttpMethod.GET, "/incidents/**", "/responders/**", "/logs/**", "/locations/**").hasAnyRole("ADMIN", "RESPONDER")
                         .requestMatchers(HttpMethod.PATCH, "/responders/{id}/{status}").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))

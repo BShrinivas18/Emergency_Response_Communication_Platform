@@ -7,7 +7,8 @@ import java.time.Instant;
 
 /** Local append-only history, committed with the responder update. */
 @Entity
-@Table(name = "responder_events")
+@Table(name = "responder_events", indexes =
+        @Index(name = "responder_event_incident_type_idx", columnList = "incident_id,event_type"))
 @Getter
 @NoArgsConstructor
 public class ResponderEvent {

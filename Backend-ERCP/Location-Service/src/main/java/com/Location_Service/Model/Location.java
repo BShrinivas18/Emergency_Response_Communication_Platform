@@ -9,7 +9,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "locations")
+@Table(name = "locations", indexes =
+        @Index(name = "location_coordinate_idx", columnList = "latitude,longitude,location_id"))
 public class Location {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -1,8 +1,7 @@
 package com.Incident_Service.FeignClient;
 
-import com.Incident_Service.Dto.IncidentDTO;
+import com.Incident_Service.Dto.DispatchContext;
 import com.Incident_Service.Dto.ResponderDTO;
-import com.Incident_Service.Model.Incident;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,8 +11,7 @@ import java.util.List;
 public interface ResponderServiceClient {
 
     @PostMapping("/assign-responder")
-    public void assignResponder(@RequestBody Incident incident);
-//    public void assignResponder(@RequestParam("incidentId") int incidentId);
+    void assignResponder(@RequestBody DispatchContext incident);
 
     @GetMapping("/incident/{incidentId}")
      public List<ResponderDTO> getRespondersByIncident(@PathVariable int incidentId);

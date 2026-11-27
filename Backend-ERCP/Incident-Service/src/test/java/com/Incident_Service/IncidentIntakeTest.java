@@ -32,6 +32,9 @@ class IncidentIntakeTest {
         IncidentDTO receipt = (IncidentDTO) result.getBody();
         assertEquals(42, receipt.getIncidentId()); assertEquals(IncidentStatus.NEW, receipt.getStatus());
         assertTrue(receipt.getResponderIds().isEmpty()); verifyNoInteractions(victims);
+        verify(responders).assignResponder(argThat(dispatch -> dispatch.incidentId() == 42
+                && dispatch.locationId() == 7 && dispatch.incidentLocation().getLatitude().equals(12.0)
+                && dispatch.incidentLocation().getLongitude().equals(77.0) && !dispatch.simulatorReport()));
     }
     @Test void downstreamFailureAfterCommitDoesNotEraseReceipt() {
         doThrow(new RuntimeException("unavailable")).when(responders).assignResponder(any());

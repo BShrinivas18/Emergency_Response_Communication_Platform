@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.*;
 @FeignClient(name = "INCIDENT-SERVICE",path = "/incidents")
 public interface IncidentServiceClient {
 
-    @GetMapping("/{id}")
-    public IncidentDTO getIncidentById(@PathVariable int id);
+    @GetMapping("/{id}/dispatch-context")
+    IncidentDTO getDispatchContext(@PathVariable int id);
 
     @PutMapping("/{id}/status")
     public void updateIncidentStatus(@PathVariable int id, @RequestParam IncidentStatus status);

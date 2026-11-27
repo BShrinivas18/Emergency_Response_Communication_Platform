@@ -1,6 +1,5 @@
 package com.Location_Service.DTO;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
@@ -10,12 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity
-@Table(name = "locations")
 public class LocationDTO {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int locationId;
 
     @Min(value = -90, message = "Latitude must be between -90 and 90")

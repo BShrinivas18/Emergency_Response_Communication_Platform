@@ -3,7 +3,7 @@
     <h5 class="card-title mb-0">{{ responder ? 'Update Responder' : 'Create Responder' }}</h5>
   </div>
   <div class="card-body">
-    <form (ngSubmit)="handleSubmit()"> 
+    <form #form="ngForm" (ngSubmit)="handleSubmit()">
       <!-- Name -->
        <div class="mb-3">
         <label for="name" class="form-label">Name</label>
@@ -30,18 +30,25 @@
         />
       </div>
 
-      <div class="mb-3">
-        <label for="status" class="form-label">Status</label>
-        <select 
-          class="form-select" 
-          id="status" 
-          [(ngModel)]="status" 
-          name="status" 
-          required
-        >
-          <option *ngFor="let s of RESPONDER_STATUSES" [value]="s">{{ s }}</option>
-        </select>
-      </div>
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6">Response point coordinates (optional)</legend>
+        <div class="row g-2">
+          <div class="col">
+            <label for="station-latitude" class="form-label">Latitude</label>
+            <input id="station-latitude" name="latitude" [(ngModel)]="latitude" type="number"
+              min="-90" max="90" step="any" class="form-control">
+          </div>
+          <div class="col">
+            <label for="station-longitude" class="form-label">Longitude</label>
+            <input id="station-longitude" name="longitude" [(ngModel)]="longitude" type="number"
+              min="-180" max="180" step="any" class="form-control">
+          </div>
+        </div>
+        <p class="form-text mb-0">
+          {{ responder?.locationId ? 'Leave both fields blank to keep the saved response point.'
+            : 'Add station coordinates so dispatch can compare its distance to the incident.' }}
+        </p>
+      </fieldset>
       
 
       <div class="mb-3">
@@ -58,19 +65,24 @@
       </div>
 
 
+      @if (error) {
+        <p class="alert alert-warning" role="alert">{{ error }}</p>
+      }
       <div class="d-flex justify-content-end">
         <button 
           type="button" 
           class="btn btn-secondary me-2" 
           (click)="cancel()"
+          [disabled]="saving"
         >
           Cancel
         </button>
         <button 
           type="submit" 
           class="btn btn-primary"
+          [disabled]="saving || form.invalid"
         >
-          {{ responder ? 'Update' : 'Create' }} 
+          {{ saving ? 'Saving…' : responder ? 'Update' : 'Create' }}
         </button>
       </div>
     </form>

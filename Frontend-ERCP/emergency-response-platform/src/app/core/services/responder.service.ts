@@ -1,7 +1,7 @@
 import { API_ORIGIN } from '../api.config';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable, of, switchMap } from 'rxjs';
 import { User } from '../../shared/models/user.model';
 
 export interface ResponderDTO {
@@ -41,6 +41,16 @@ export class ResponderService {
   private apiUrl = `${API_ORIGIN}/responders`;
 
   constructor(private http: HttpClient) { }
+
+  saveResponsePoint(latitude: number, longitude: number, address: string): Observable<number> {
+    const url = `${API_ORIGIN}/locations`;
+    return this.http.get<{locationId: number} | null>(`${url}/coordinates`, {
+      params: {latitude, longitude}
+    }).pipe(switchMap(location => location
+      ? of(location.locationId)
+      : this.http.post<{locationId: number}>(url, {latitude, longitude, address})
+          .pipe(map(saved => saved.locationId))));
+  }
 
   updateStatus(id: number, status: ResponderStatus): Observable<ResponderDTO> {
     return this.http.patch<ResponderDTO>(`${this.apiUrl}/${id}/${status}`, {});

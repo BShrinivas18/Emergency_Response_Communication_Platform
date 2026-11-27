@@ -1,15 +1,15 @@
 package com.Location_Service.Service;
 
-import com.Location_Service.DTO.IncidentDTO;
 import com.Location_Service.DTO.LocationDTO;
-import com.Location_Service.FeignClient.IncidentServiceClient;
 import com.Location_Service.Model.Location;
 import com.Location_Service.Repository.LocationRepository;
+import com.Location_Service.Repository.LocationRepository.ProximityPoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,6 +34,10 @@ public class LocationService {
         return locationRepository.findAll().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
+    }
+
+    public List<ProximityPoint> findByIds(Set<Integer> ids) {
+        return locationRepository.findByLocationIdIn(ids);
     }
 
     public LocationDTO getLocationById(Integer id) {
@@ -65,27 +69,9 @@ public class LocationService {
         }
         locationRepository.deleteById(id);
     }
-    //Not sure if this is needed
     public Optional<LocationDTO> findByLatitudeAndLongitude(Double latitude, Double longitude) {
-        Optional<Location> location = locationRepository.findByLatitudeAndLongitude(latitude, longitude);
-        if (location.isEmpty()) {
-
-            return Optional.empty();
-
-        } else {
-
-            LocationDTO locationDTO = new LocationDTO();
-
-            locationDTO.setLocationId(location.get().getLocationId());
-            // Map fields from Location entity to LocationDTO
-            locationDTO.setLatitude(location.get().getLatitude());
-            locationDTO.setLongitude(location.get().getLongitude());
-            locationDTO.setAddress(location.get().getAddress());
-            locationDTO.setAddress(location.get().getAddress());
-            // You can also map other fields if needed
-
-            return Optional.of(locationDTO);
-        }
+        return locationRepository.findFirstByLatitudeAndLongitudeOrderByLocationIdAsc(latitude, longitude)
+                .map(this::convertToDTO);
     }
 
 

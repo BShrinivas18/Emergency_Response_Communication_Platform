@@ -7,6 +7,7 @@ import com.Responder_Service.Enums.ResponderType;
 import com.Responder_Service.Model.Responder;
 import com.Responder_Service.Service.ResponderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.*;
@@ -86,8 +87,8 @@ public class ResponderController {
     public ResponseEntity<Void> requestResponder(
             @PathVariable Integer id,
             @PathVariable ResponderType type) {
-        responderService.requestAdditionalResponders(id, type);
-        return ResponseEntity.ok().build();
+        return responderService.requestAdditionalResponders(id, type)
+                ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.CONFLICT).build();
     }
 
 //    @PreAuthorize("hasRole('ADMIN','RESPONDER')")

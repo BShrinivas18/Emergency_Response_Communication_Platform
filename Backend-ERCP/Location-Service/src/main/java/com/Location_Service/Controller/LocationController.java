@@ -1,8 +1,7 @@
 package com.Location_Service.Controller;
 
-import com.Location_Service.DTO.IncidentDTO;
 import com.Location_Service.DTO.LocationDTO;
-import com.Location_Service.Model.Location;
+import com.Location_Service.Repository.LocationRepository.ProximityPoint;
 import com.Location_Service.Service.LocationService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,10 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/locations")
@@ -39,6 +38,11 @@ public class LocationController {
     @GetMapping("/{id}")
     public ResponseEntity<LocationDTO> getLocationById(@PathVariable Integer id) {
         return ResponseEntity.ok(locationService.getLocationById(id));
+    }
+
+    @PostMapping("/lookup")
+    public List<ProximityPoint> findByIds(@RequestBody Set<Integer> ids) {
+        return locationService.findByIds(ids);
     }
 
 //    @PreAuthorize("hasRole('ADMIN','RESPONDER')")
