@@ -44,7 +44,10 @@ export class EmergencyService {
         }
         return receipt;
       }),
-      tap(receipt => this.currentIncidentId = receipt.incidentId)
+      tap(receipt => {
+        this.currentIncidentId = receipt.incidentId;
+        this.setFormData(receipt);
+      })
     );
   }
 
@@ -61,7 +64,7 @@ export class EmergencyService {
   sendSOSAlert(incident: Incident): Observable<Incident> {
     return this.reportIncident({...incident, type: IncidentType.SOS_REQUEST});
   }
-  getFormData() {
+  getFormData(): Incident | undefined {
 
 
     return this.incidentsSubject.value[0];

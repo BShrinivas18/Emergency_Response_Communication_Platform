@@ -11,7 +11,7 @@
 //   styleUrls: ['./incident-progress.component.css']
 // })
 // export class IncidentProgressComponent {
-//   @Input() stages!: Stage[];
+//   @Input() stages: Stage[] = [];
 //   @Input() currentStatus!: IncidentStatus;
 
 //   getStageClass(stage: Stage): string {
@@ -46,7 +46,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./incident-progress.component.css']
 })
 export class IncidentProgressComponent {
-  @Input() stages!: Stage[];
+  @Input() stages: Stage[] = [];
   @Input() currentStatus!: IncidentStatus;
 
   isActive(stage: Stage): boolean {
@@ -60,19 +60,12 @@ export class IncidentProgressComponent {
   }
 
   getMarkerPosition(): string {
-    const currentIndex = this.stages.findIndex(stage => stage.status === this.currentStatus);
-    const totalStages = this.stages.length;
-
-    // Calculate marker position based on the current stage
-    return `${(currentIndex / (totalStages - 1)) * 100}%`;
+    if (this.stages.length < 2) return '0%';
+    const index = this.stages.findIndex(stage => stage.status === this.currentStatus);
+    return `${100 * Math.max(0, index) / (this.stages.length - 1)}%`;
   }
 
   getCompletedLineHeight(): string {
-    const currentIndex = this.stages.findIndex(stage => stage.status === this.currentStatus);
-    const totalStages = this.stages.length;
-
-    // Calculate height of the completed line
-    return `${(currentIndex / (totalStages - 1)) * 100}%`;
+    return this.getMarkerPosition();
   }
 }
-

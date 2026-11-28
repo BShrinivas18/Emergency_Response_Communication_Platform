@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ResponderDTO {
-    private int responderId;
+    private Integer responderId;
     private String name;
     private String stationLocation;
     private ResponderStatus status;

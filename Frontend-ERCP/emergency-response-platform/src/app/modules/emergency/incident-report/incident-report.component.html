@@ -1,39 +1,13 @@
-<div class="card shadow-sm mb-4">
- 
-  <div class="card-header bg-warning text-white">
-    <h2 class="card-title mb-0 d-flex align-items-center">
-      Incident Report: {{ incident.id }}
-      <span 
-        class="badge ms-3" 
-        [ngClass]="{'bg-danger': incident.priority === 'Critical', 'bg-secondary': incident.priority !== 'Critical'}"
-      >
-        {{ incident.priority }}
-      </span>
-    </h2>
-  </div>
-
-  <div class="card-body">
-    <div class="d-flex align-items-center mb-3">
-        <i class="material-icons text-secondary me-2">person</i>
-        <span>{{ incident.victimName }}</span>
-      </div>
-      <div class="d-flex align-items-center mb-3">
-        <i class="material-icons text-muted me-2">phone</i>
-        <span>{{ incident.victimContact }}</span>
-      </div>
-    <div class="d-flex align-items-center mb-3">
-      <i class="material-icons text-danger me-2">warning</i>
-      <span>{{ incident.type }}</span>
-    </div>
-    <div class="d-flex align-items-center mb-3">
-      <i class="material-icons text-primary me-2">place</i>
-      <span>{{ incident.incidentLocation.address }}</span>
-    </div>
-    <div class="d-flex align-items-center">
-      <i class="material-icons text-success me-2">access_time</i>
-      <span>Reported at: {{ incident.timestamp | date:'medium' }}</span>
-    </div>
-  </div>
-</div>
-
-
+@if (incident) {
+  <section class="card card-body mb-4">
+    <h2>Report #{{ incident.incidentId }}</h2>
+    <dl>
+      <dt>Incident type</dt><dd>{{ incident.type }}</dd>
+      <dt>Reported location</dt><dd>{{ incident.incidentLocation?.address || 'Device location' }}</dd>
+      @if (incident.timestamp) { <dt>Reported at</dt><dd>{{ incident.timestamp | date:'medium' }}</dd> }
+    </dl>
+    <p>This receipt confirms that the platform recorded your report.</p>
+  </section>
+} @else {
+  <p>No report receipt is available in this session.</p>
+}
