@@ -29,6 +29,9 @@ class JwtBehaviorTest {
         String token = jwt().generateToken("staff", Role.RESPONDER);
         assertTrue(jwt().validateToken(token, principal));
         assertEquals("ROLE_RESPONDER", principal.getAuthorities().iterator().next().getAuthority());
+        user.setCredentialRevision(1);
+        assertFalse(jwt().validateToken(token, principal));
+        assertTrue(jwt().validateToken(jwt().generateToken("staff", Role.RESPONDER, 1), principal));
         user.setRole(Role.ADMIN); assertEquals("ROLE_ADMIN", principal.getAuthorities().iterator().next().getAuthority());
     }
     @Test void expiredAndWronglySignedTokensRejected() {

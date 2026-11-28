@@ -406,35 +406,31 @@ describe('Staff sign-in and session recovery', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('renders a signed-in responder assignment and refreshes history after an audited status change', async () => {
+  it('accepts a versioned offer and renders the recorded transition', async () => {
     auth.startSession({jwtToken: browserToken('RESPONDER'), userId: null, responderId: 12}, 'staff');
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/responder-dashboard', ResponderDashboardComponent);
-    const profile = {responderId: 12, name: 'Staff', status: 'ASSIGNED', incidentId: 42};
-    const load = () => {
-      const requests = http.match(`${API_ORIGIN}/responders/12`);
-      expect(requests.length).toBe(2);
-      for (const request of requests) request.flush(profile);
-      http.expectOne(`${API_ORIGIN}/incidents/42`).flush({...incident, incidentId: 42});
-      http.expectOne(`${API_ORIGIN}/responders/12/history`).flush([]);
+    const load = async (state: string, version: number) => {
+      http.expectOne(`${API_ORIGIN}/responders/12`).flush({responderId:12, name:'Engine 1', type:'FIREFIGHTER', status:state === 'OFFERED' ? 'AVAILABLE' : 'ASSIGNED', incidentId:42});
+      http.expectOne(`${API_ORIGIN}/responders/12/offers`).flush([{id:71,incidentId:42,responderId:12,capability:'FIREFIGHTER',state,version}]);
+      http.expectOne(`${API_ORIGIN}/responders/12/activity`).flush([{incident_id:42,state,actor:'staff',reason:'Training'}]);
+      await Promise.resolve();
+      http.expectOne(`${API_ORIGIN}/incidents/42`).flush({...incident,incidentId:42});
+      await Promise.resolve();
+      harness.detectChanges();
     };
-    load();
-    harness.detectChanges();
+    await load('OFFERED',1);
     const view = harness.routeNativeElement!;
     expect(view.textContent).toContain('#42');
-    const button = [...view.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent?.includes('Mark on route'))!;
-    expect(button.disabled).toBeFalse();
+    const button = [...view.querySelectorAll('button')].find(b => b.textContent?.includes('Accept assignment'))!;
     button.click();
-    const update = http.expectOne(`${API_ORIGIN}/responders/12/ON_ROUTE`);
-    expect(update.request.method).toBe('PATCH');
-    update.flush({...profile, status: 'ON_ROUTE'});
-    http.expectOne(`${API_ORIGIN}/responders/12`).flush({...profile, status: 'ON_ROUTE'});
-    http.expectOne(`${API_ORIGIN}/incidents/42`).flush({...incident, incidentId: 42, status: 'IN_PROGRESS'});
-    http.expectOne(`${API_ORIGIN}/responders/12/history`).flush([
-      {incidentId: 42, eventType: 'STATUS_CHANGED', previousStatus: 'ASSIGNED', newStatus: 'ON_ROUTE'}
-    ]);
-    harness.detectChanges();
-    expect(view.textContent).toContain('On Route');
-    expect(view.textContent).toContain('IN_PROGRESS');
+    const reply = http.expectOne(`${API_ORIGIN}/responders/12/offers/71`);
+    expect(reply.request.method).toBe('POST');
+    expect(reply.request.body).toEqual({action:'ACCEPT',version:1,reason:''});
+    reply.flush(null);
+    await Promise.resolve();
+    await load('ACCEPTED',2);
+    expect(view.textContent).toContain('Mark en route');
+    expect(view.textContent).toContain('Training');
   });
 });
