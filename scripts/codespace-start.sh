@@ -98,7 +98,7 @@ start_one frontend "$root/scripts/serve-frontend.cjs" node "$root/scripts/serve-
 for ((i=0;i<120;i++)); do
   if curl -fsS -H 'Accept: application/json' http://127.0.0.1:8761/eureka/apps | \
     python3 -c 'import json,sys; a=json.load(sys.stdin)["applications"]["application"]; names={r["name"] for r in a if any(i["status"]=="UP" for i in r["instance"])};sys.exit(not {"API-GATEWAY-SERVER","INCIDENT-SERVICE","RESPONDER-SERVICE","VICTIM-SERVICE","LOCATION-SERVICE","LOG-SERVICE","USER-SERVICE"}.issubset(names))' 2>/dev/null \
-    && curl -fsS http://127.0.0.1:4200/api/ >/dev/null; then
+    && curl -fsS 'http://127.0.0.1:4200/api/locations/places?q=Readiness' >/dev/null; then
     echo "Ready: https://${CODESPACE_NAME}-4200.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
     exit 0
   fi
