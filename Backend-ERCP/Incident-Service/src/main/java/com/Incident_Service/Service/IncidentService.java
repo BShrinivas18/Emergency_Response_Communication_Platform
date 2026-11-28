@@ -52,18 +52,24 @@ public class IncidentService {
 
     public IncidentDTO reportIncident(IncidentDTO dto) {
         if (dto == null || dto.getType() == null) throw new IllegalArgumentException("Incident type required");
-        validateLocation(dto.getIncidentLocation());
+        LocationDTO input = dto.getIncidentLocation();
+        if (input == null) throw new IllegalArgumentException("Incident location required");
+        boolean addressOnly = input.getLatitude() == null && input.getLongitude() == null;
+        if (addressOnly && (dto.getType() == IncidentType.SOS_REQUEST || input.getAddress() == null || input.getAddress().isBlank()))
+            throw new IllegalArgumentException("A written address or device location is required");
+        if (!addressOnly) validateLocation(input);
         String address = dto.getIncidentLocation().getAddress();
         if (address != null && address.length() > 255) throw new IllegalArgumentException("Incident address too long");
-        LocationDTO location = determineLocation(dto.getIncidentLocation());
+        LocationDTO location = addressOnly ? new LocationDTO(0, null, null, input.getAddress().strip()) : determineLocation(input);
         Incident incident = createIncident(dto, location.getLocationId());
         incident.setReportedAddress(address == null || address.isBlank() ? null : address.strip());
         boolean hasName = dto.getVictimName() != null && !dto.getVictimName().isBlank()
                 && !"Anonymous".equals(dto.getVictimName());
         boolean hasContact = dto.getVictimContact() != null && !dto.getVictimContact().isBlank();
         if (dto.getType() != IncidentType.SOS_REQUEST && (hasName || hasContact)) {
-            LocationDTO victimLocation = dto.getVictimLocation() == null ? location : determineLocation(dto.getVictimLocation());
-            incident.setVictimId(handleVictimInformation(dto, victimLocation.getLocationId()));
+            LocationDTO victimLocation = dto.getVictimLocation() == null || addressOnly || dto.getVictimLocation().equals(input)
+                    ? location : determineLocation(dto.getVictimLocation());
+            incident.setVictimId(handleVictimInformation(dto, victimLocation.getLocationId() > 0 ? victimLocation.getLocationId() : null));
         }
         // Repository transaction commits before any downstream dispatch/logging call.
         incident = incidentRepository.saveAndFlush(incident);
@@ -72,7 +78,7 @@ public class IncidentService {
         // Best effort only. A durable retry/outbox is a separately reviewed follow-up.
         try { logIncident(incident); }
         catch (RuntimeException e) { log.warn("Incident stored; audit delivery not confirmed"); }
-        try { responderServiceClient.assignResponder(new DispatchContext(incident, location)); }
+        try { if (!addressOnly) responderServiceClient.assignResponder(new DispatchContext(incident, location)); }
         catch (RuntimeException e) { log.warn("Incident stored; dispatch not confirmed"); }
         return receipt;
     }
@@ -92,13 +98,7 @@ public class IncidentService {
         incident.setStatus(IncidentStatus.NEW);  // This is where status is set
 
 
-        // Ensure the location ID is set from the saved/found location
-        if(incidentLocation > 0) {
-            incident.setLocationId(incidentLocation);
-        }
-        else {
-            throw new RuntimeException("Invalid location for incident");
-        }
+        incident.setLocationId(incidentLocation);
         return incident;
     }
 
@@ -131,7 +131,7 @@ public class IncidentService {
         }
     }
 
-    private Integer handleVictimInformation(IncidentDTO dto, int victimLocation) {
+    private Integer handleVictimInformation(IncidentDTO dto, Integer victimLocation) {
         VictimDTO victim = new VictimDTO();
         victim.setName(dto.getVictimName());
         victim.setContactInfo(dto.getVictimContact());
@@ -191,7 +191,7 @@ public class IncidentService {
         return incidentRepository.findByVictimId(victimId).stream()
                 .map(incident -> {
                     IncidentDTO dto = baseReceipt(incident);
-                    dto.setIncidentLocation(withReportedAddress(locationServiceClient.getLocationById(incident.getLocationId()), incident));
+                    dto.setIncidentLocation(readLocation(incident));
 //                    dto.setIncidentLocationId(incident.getLocationId());
                     dto.setVictimId(incident.getVictimId());
                     return dto;
@@ -202,7 +202,7 @@ public class IncidentService {
     private IncidentDTO convertToDTO(Incident incident) {
         IncidentDTO dto = baseReceipt(incident);
         if (incident.getErssHandoff() != null) return dto;
-        dto.setIncidentLocation(withReportedAddress(locationServiceClient.getLocationById(incident.getLocationId()), incident));
+        dto.setIncidentLocation(readLocation(incident));
 
         // Fetch additional details from other services
         if (incident.getVictimId() != null) {
@@ -212,7 +212,7 @@ public class IncidentService {
             dto.setVictimContact(victim.getContactInfo());
 
 
-            dto.setVictimLocation(locationServiceClient.getLocationById(victim.getLocationId()));
+            dto.setVictimLocation(victim.getLocationId() == null ? dto.getIncidentLocation() : locationServiceClient.getLocationById(victim.getLocationId()));
 
         }
         // Fetch responders for this incident
@@ -236,6 +236,24 @@ public class IncidentService {
             dto.setErssHandoff(new ErssHandoffDTO(handoff));
         }
         return dto;
+    }
+
+    private LocationDTO readLocation(Incident incident) {
+        if (incident.getLocationId() <= 0) return new LocationDTO(0, null, null, incident.getReportedAddress());
+        return withReportedAddress(locationServiceClient.getLocationById(incident.getLocationId()), incident);
+    }
+
+    public void confirmPlace(int incidentId, int placeId) {
+        Incident incident = incidentRepository.findById(incidentId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (incident.getErssHandoff() != null || incident.getStatus() != IncidentStatus.NEW)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Incident cannot be assigned");
+        LocationDTO place = locationServiceClient.getVerifiedPlace(placeId);
+        LocationDTO location = determineLocation(place);
+        if (incident.getLocationId() != location.getLocationId()
+                && incidentRepository.confirmPending(incidentId, location.getLocationId(), IncidentStatus.NEW) != 1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Incident location changed");
+        incident.setLocationId(location.getLocationId());
+        responderServiceClient.assignResponder(new DispatchContext(incident, location));
     }
 
     private LocationDTO withReportedAddress(LocationDTO location, Incident incident) {

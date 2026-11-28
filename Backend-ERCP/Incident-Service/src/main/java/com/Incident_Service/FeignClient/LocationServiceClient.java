@@ -11,6 +11,9 @@ public interface LocationServiceClient {
     @GetMapping("/{id}")
      public LocationDTO getLocationById(@PathVariable int id);
 
+    @GetMapping("/places/{id}")
+    LocationDTO getVerifiedPlace(@PathVariable int id);
+
     @PostMapping
     public LocationDTO createLocation(@RequestBody LocationDTO location);
 

@@ -27,6 +27,12 @@ public class IncidentController {
     }
 
 //    @PreAuthorize("hasRole('USER')")
+    @PutMapping("/{id}/verified-place/{placeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmPlace(@PathVariable int id, @PathVariable int placeId) {
+        incidentService.confirmPlace(id, placeId);
+    }
+
     @PostMapping("/create")
 //
     public ResponseEntity<?> createIncident(@RequestBody IncidentDTO incident) {

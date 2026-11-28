@@ -1,37 +1,38 @@
 spring:
   cloud:
     gateway:
-      mvc:
-        routes:
-          - id: INCIDENT_SERVICE
-            uri:
-              lb://incident-service
-            predicates:
-              - Path=/incidents/**
+      server:
+        webmvc:
+          routes:
+            - id: INCIDENT_SERVICE
+              uri:
+                lb://incident-service
+              predicates:
+                - Path=/incidents/**
 
-          - id: LOCATION_SERVICE
-            uri:
-              lb://location-service
-            predicates:
-              - Path=/locations/**
+            - id: LOCATION_SERVICE
+              uri:
+                lb://location-service
+              predicates:
+                - Path=/locations/**
 
-          - id: VICTIM_SERVICE
-            uri:
-              lb://victim-service
-            predicates:
-              - Path=/victims/**
+            - id: VICTIM_SERVICE
+              uri:
+                lb://victim-service
+              predicates:
+                - Path=/victims/**
 
-          - id: RESPONDER_SERVICE
-            uri:
-              lb://responder-service
-            predicates:
-              - Path=/responders/**
+            - id: RESPONDER_SERVICE
+              uri:
+                lb://responder-service
+              predicates:
+                - Path=/responders/**
 
-          - id: LOG_SERVICE
-            uri:
-              lb://log-service
-            predicates:
-              - Path=/logs/**
+            - id: LOG_SERVICE
+              uri:
+                lb://log-service
+              predicates:
+                - Path=/logs/**
 
 
 eureka:

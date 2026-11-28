@@ -1,51 +1,8 @@
-// import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-// import {MatTable, MatTableModule} from '@angular/material/table'
-// import { IncidentManagementService } from '../../../../core/services/incident-management.service';
-// import { MatTabLabel } from '@angular/material/tabs';
-// import { CommonModule } from '@angular/common';
-// import { MatButtonModule } from '@angular/material/button';
-// @Component({
-//   standalone:true,
-//   imports:[CommonModule,MatTableModule,MatButtonModule],
-//   selector: 'app-incident-table',
-//   templateUrl: './incident-table.component.html',
-//   styleUrls: ['./incident-table.component.css'],
-// })
-// export class IncidentTableComponent implements OnInit{
- 
-//   @Input() status?: 'active' | 'resolved';
-//   @Output() selectIncident = new EventEmitter<number>();
-//   incidents1:any[] = [];
-
-//   incidents = [
-//     { id: 1, type: 'Fire', location: 'Downtown', status: 'Active', date: '2023-06-01' },
-//     { id: 2, type: 'Medical', location: 'Suburb', status: 'Resolved', date: '2023-05-30' },
-//     { id: 3, type: 'Traffic Accident', location: 'Highway', status: 'Active', date: '2023-06-02' },
-//   ];
-
-//   constructor(private incidentService:IncidentManagementService){}
-
-//   ngOnInit(): void {
-
-//     this.incidentService.getIncidents().subscribe((data) => {
-//       this.incidents = this.status
-//         ? data.filter((incident) => incident.status.toLowerCase() === this.status)
-//         : data;
-//     });
-//   }
-
-//   onViewLogs(id: number): void {
-//     this.selectIncident.emit(id);
-//   }
-
-  
-
-
-// }
-
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { IncidentManagementService } from '../../../../core/services/incident-management.service';
+import { LocationService, AddressCandidate } from '../../../../core/services/location.service';
+import { firstValueFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -60,52 +17,47 @@ export class IncidentTableComponent implements OnInit {
   @Input() status?: string;
   @Output() selectIncident = new EventEmitter<number>();
 
-  displayedColumns: string[] = ['type', 'incidentLocationId', 'status', 'timestamp', 'action'];
   incidents: any[] = [];
+  message = '';
+  editingId?: number;
+  matches: AddressCandidate[] = [];
+  pending = false;
+  constructor(private incidentService: IncidentManagementService, private locations: LocationService) {}
 
-  constructor(private incidentService: IncidentManagementService) {}
+  ngOnInit(): void { void this.refresh(); }
 
-  ngOnInit(): void {
-    if (this.status) {
-      // For 'Active' tab, fetch 'NEW' status
-      // For 'Resolved' tab, fetch 'RESOLVED' status
-      const fetchStatus = this.status === 'active' ? 'NEW' : 
-                          this.status === 'resolved' ? 'RESOLVED' : null;
-      
-      if (fetchStatus) {
-        this.incidentService.getIncidentsByStatus(fetchStatus).subscribe({
-          next: (data) => {
-            this.incidents = data;
-          },
-          error: (error) => {
-            console.error('Error fetching incidents:', error);
-          }
-        });
-      } else {
-        // For 'All Incidents'
-        this.incidentService.getIncidents().subscribe({
-          next: (data) => {
-            this.incidents = data;
-          },
-          error: (error) => {
-            console.error('Error fetching incidents:', error);
-          }
-        });
-      }
-    } else {
-      // Default case for 'All Incidents'
-      this.incidentService.getIncidents().subscribe({
-        
-        next: (data) => {
-          this.incidents = data;
-        },
-        error: (error) => {
-          console.error('Error fetching incidents:', error);
-        }
-      });
-    }
+  private async refresh(): Promise<void> {
+    try {
+      const rows = await firstValueFrom(this.incidentService.getIncidents());
+      this.incidents = rows.filter(row => this.status === 'active' ? ['NEW','IN_PROGRESS'].includes(row.status)
+        : this.status === 'resolved' ? String(row.status) === 'RESOLVED' : true);
+    } catch { this.message = 'Incidents could not be loaded.'; }
   }
-  
+
+  async search(id: number, address: string): Promise<void> {
+    if (this.pending) return;
+    this.pending = true;
+    this.editingId = id;
+    this.matches = [];
+    try {
+      this.matches = await firstValueFrom(this.locations.searchPlaces(address));
+      this.message = this.matches.length ? 'Confirm the correct incident location.' : 'No verified place found. Check the address with the reporter.';
+    } catch { this.message = 'Place search is unavailable.'; }
+    finally { this.pending = false; }
+  }
+
+  async confirm(id: number, place: AddressCandidate): Promise<void> {
+    if (this.pending) return;
+    this.pending = true;
+    try {
+      await firstValueFrom(this.incidentService.confirmPlace(id, place.id));
+      this.message = 'Location confirmed. Check responder assignment in the incident record.';
+      this.matches = [];
+      await this.refresh();
+    } catch { this.message = 'Confirmation could not be verified. Refresh before trying again.'; }
+    finally { this.pending = false; }
+  }
+
   onViewLogs(incidentId: number): void {
     this.selectIncident.emit(incidentId);
   }

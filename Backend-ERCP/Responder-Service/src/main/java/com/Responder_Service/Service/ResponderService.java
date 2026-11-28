@@ -191,8 +191,11 @@ public class ResponderService {
         return assigned;
     }
 
+    @org.springframework.beans.factory.annotation.Value("${ercp.spatial.enabled:false}")
+    private boolean spatialEnabled;
+
     private static boolean isDispatchable(IncidentDTO incident) {
-        return incident != null && incident.getIncidentId() > 0 && !incident.isSimulatorReport()
+        return incident != null && incident.getIncidentId() > 0 && !incident.isSimulatorReport() && (incident.getLocationId() > 0 || validCoordinates(incident.getIncidentLocation()))
                 && (incident.getStatus() == IncidentStatus.NEW || incident.getStatus() == IncidentStatus.IN_PROGRESS);
     }
 
@@ -232,6 +235,16 @@ public class ResponderService {
             if (locationId != null && locationId > 0) ids.add(locationId);
         }
         if (ids.isEmpty()) return Map.of();
+        if (spatialEnabled && !needsSource) {
+            try {
+                Map<Integer, Double> distances = new HashMap<>();
+                for (var distance : locationServiceClient.distances(new LocationServiceClient.DistanceRequest(source.getLatitude(), source.getLongitude(), ids)))
+                    distances.put(distance.locationId(), distance.metres());
+                return distances;
+            } catch (RuntimeException e) {
+                log.warn("Spatial lookup unavailable; using stored coordinates");
+            }
+        }
         if (needsSource) ids.add(incident.getLocationId());
 
         List<LocationDTO> locations;

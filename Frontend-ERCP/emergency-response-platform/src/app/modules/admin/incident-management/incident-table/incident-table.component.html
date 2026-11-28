@@ -1,4 +1,5 @@
- <div class="container py-5">
+ <div class="pt-3">
+<p role="status">{{ message }}</p>
       
       <!-- Table Wrapper for Responsiveness -->
       <div class="table-responsive">
@@ -21,7 +22,19 @@
             <tr *ngFor="let incident of incidents">
               <td>{{ incident.incidentId }}</td>
               <td>{{ incident.type }}</td>
-              <td>{{ incident.incidentLocation.address }}</td>
+              <td>{{ incident.incidentLocation?.address || 'Device location' }}
+                @if (!incident.erssHandoff && incident.status === 'NEW' && incident.incidentLocation?.latitude == null) {
+                  <label class="d-block mt-2">Find a verified place
+                    <input #query class="form-control" [value]="incident.incidentLocation?.address || ''" maxlength="255">
+                  </label>
+                  <button class="btn btn-outline-secondary btn-sm mt-1" [disabled]="pending" (click)="search(incident.incidentId,query.value)">Search places</button>
+                  @if (editingId === incident.incidentId) {
+                    @for (place of matches; track place.id) {
+                      <button class="btn btn-outline-primary btn-sm mt-1" [disabled]="pending" (click)="confirm(incident.incidentId,place)">Confirm {{ place.address }}</button>
+                    }
+                  }
+                }
+              </td>
               <td>
                 @if (incident.erssHandoff; as handoff) {
                   @switch (handoff.state) {
@@ -44,6 +57,7 @@
                 }
               </td>
             </tr>
+            @if (!incidents.length && !message) { <tr><td colspan="6">No incidents to display.</td></tr> }
           </tbody>
         </table>
       </div>

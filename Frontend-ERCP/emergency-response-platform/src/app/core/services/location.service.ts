@@ -6,6 +6,8 @@ import { catchError, map } from 'rxjs/operators';
 import { HttpClient , HttpHeaders} from '@angular/common/http';
 import { environment } from '../../../enviornments/enviornment';
 
+export interface AddressCandidate {id: number; address: string; latitude: number; longitude: number}
+
 export interface LocationData {
   latitude: number;
   longitude: number;
@@ -55,6 +57,10 @@ export class LocationService {
       headers
     });
   }
+  searchPlaces(address: string): Observable<AddressCandidate[]> {
+    return this.http.get<AddressCandidate[]>(this.apiUrl + '/places', {params: {q: address}});
+  }
+
   requestLocationPermission(): Promise<boolean> {
     return new Promise((resolve) => {
       // Check if geolocation is supported

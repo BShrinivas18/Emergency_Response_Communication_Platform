@@ -1,1 +1,1 @@
-export const API_ORIGIN = 'http://localhost:8888';
+export const API_ORIGIN = window.location.protocol === 'https:' ? '/api' : 'http://localhost:8888';

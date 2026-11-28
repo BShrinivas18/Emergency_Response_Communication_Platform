@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
@@ -41,9 +41,9 @@ class ResponderAssignmentPostgresTest {
     @Autowired ResponderRepository responders;
     @Autowired ResponderEventRepository events;
     @Autowired JdbcTemplate jdbc;
-    @MockBean LocationServiceClient locations;
-    @MockBean IncidentServiceClient incidents;
-    @MockBean LogServiceClient logs;
+    @MockitoBean LocationServiceClient locations;
+    @MockitoBean IncidentServiceClient incidents;
+    @MockitoBean LogServiceClient logs;
 
     @Test void claimsAreAtomicAndOneIncidentCannotGetTwoPrimaryAssignments() throws Exception {
         String namePrefix = "dispatch-test-" + UUID.randomUUID();

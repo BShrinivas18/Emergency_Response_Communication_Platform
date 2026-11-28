@@ -123,7 +123,7 @@ describe('Stabilization: truthful SOS feedback', () => {
 });
 
 describe('Stabilization: incident form', () => {
-  it('prefills GPS coordinates and uses typed address, contact and edited coordinates', async () => {
+  it('submits a typed address and contact without coordinate inputs', async () => {
     const response = new Subject<Incident>();
     const service = {reportIncident: jasmine.createSpy().and.returnValue(response)};
     const ref = {disableClose: false};
@@ -146,16 +146,14 @@ describe('Stabilization: incident form', () => {
       field.value = value;
       field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input'));
     };
-    expect(view.querySelector<HTMLInputElement>('#latitude')?.value).toBe('12');
-    expect(view.querySelector<HTMLInputElement>('#longitude')?.value).toBe('77');
+    expect(view.querySelector('#latitude')).toBeNull();
+    expect(view.querySelector('#longitude')).toBeNull();
     edit('incident-type', IncidentType.FIRE);
-    edit('latitude', '0');
-    edit('longitude', '20.001');
     edit('incident-address', 'Synthetic location');
     edit('victimContact', '+91 00000 00000');
     view.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
     expect(service.reportIncident).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-      incidentLocation: {latitude: 0, longitude: 20.001, address: 'Synthetic location'},
+      incidentLocation: {address: 'Synthetic location'},
       victimName: '', victimContact: '+91 00000 00000'
     }));
     expect(ref.disableClose).toBeTrue();
@@ -168,17 +166,17 @@ describe('Stabilization: incident form', () => {
     expect(ref.disableClose).toBeFalse();
   });
 
-  it('supports GPS denial, only submits valid coordinates and retains inputs on failure', async () => {
+  it('supports GPS denial, requires an address and retains inputs on failure', async () => {
     const response = new Subject<Incident>();
     const service = {reportIncident: jasmine.createSpy().and.returnValue(response)};
     const location = {getCurrentLocation: () => Promise.reject(new Error('Permission denied'))};
     const component = new IncidentReportModalComponent(new FormBuilder(), location as any, service as any, {} as any);
     await component.fillLocation();
-    expect(component.locationMessage).toContain('manually');
-    component.incidentForm.patchValue({type: IncidentType.FIRE, latitude: 91, longitude: 77});
+    expect(component.locationMessage).toContain('address');
+    component.incidentForm.patchValue({type: IncidentType.FIRE});
     component.onSubmit();
     expect(service.reportIncident).not.toHaveBeenCalled();
-    component.incidentForm.patchValue({latitude: 12, address: 'A landmark'});
+    component.incidentForm.patchValue({address: 'A landmark'});
     component.onSubmit();
     component.onSubmit();
     expect(service.reportIncident).toHaveBeenCalledTimes(1);
@@ -189,18 +187,18 @@ describe('Stabilization: incident form', () => {
     expect(component.submissionError).toContain('could not confirm');
   });
 
-  it('leaves manual coordinates intact if they were edited while GPS was pending', async () => {
+  it('keeps a newly typed address when an older GPS request finishes', async () => {
     let resolveLocation!: (location: {latitude: number; longitude: number}) => void;
     const pending = new Promise<{latitude: number; longitude: number}>(resolve => resolveLocation = resolve);
     const location = {getCurrentLocation: () => pending};
     const component = new IncidentReportModalComponent(new FormBuilder(), location as any, {} as any, {} as any);
     const fetch = component.fillLocation();
-    component.incidentForm.controls.latitude.setValue(15);
-    component.incidentForm.controls.latitude.markAsDirty();
+    component.incidentForm.controls.address.setValue('Different scene');
+    component.addressEdited();
     resolveLocation({latitude: 12, longitude: 77});
     await fetch;
-    expect(component.incidentForm.controls.latitude.value).toBe(15);
-    expect(component.incidentForm.controls.longitude.value).toBeNull();
+    expect(component.point).toBeUndefined();
+    expect(component.incidentForm.controls.address.value).toBe('Different scene');
   });
 });
 describe('Stabilization: credentials', () => {

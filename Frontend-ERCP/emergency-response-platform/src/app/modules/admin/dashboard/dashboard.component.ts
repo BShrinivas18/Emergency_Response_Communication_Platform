@@ -26,9 +26,9 @@ import { IncidentManagementService } from '../../../core/services/incident-manag
   styleUrls: ['./dashboard.component.css']
 })
 export class AdminDashboardComponent {
-  numberOfResponders: number = 0;  // Initialize with 0
-  activeIncidents: number = 0;
-  showrespondertable : boolean = true;
+  numberOfResponders?: number;  // Initialize with 0
+  activeIncidents?: number;
+  showrespondertable = false;
 
   constructor(private responderService: ResponderService, private incidentService: IncidentManagementService) {}
 
@@ -39,7 +39,7 @@ export class AdminDashboardComponent {
       this.numberOfResponders = responders.length;
     });
     this.incidentService.getIncidents().subscribe((incidents) => {
-      this.activeIncidents = incidents.length;
+      this.activeIncidents = incidents.filter(i => ['NEW', 'IN_PROGRESS'].includes(i.status)).length;
     });
 
   }

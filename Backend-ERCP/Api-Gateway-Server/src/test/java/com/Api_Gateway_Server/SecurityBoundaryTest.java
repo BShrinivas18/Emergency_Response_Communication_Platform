@@ -9,8 +9,8 @@ import jakarta.servlet.DispatcherType;
 import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -34,10 +34,10 @@ class SecurityBoundaryTest {
                 .with(request -> { request.setDispatcherType(DispatcherType.ERROR); return request; }))
             .andExpect(status().isServiceUnavailable());
     }
-    @MockBean UserService users;
-    @MockBean MyUserDetailsService details;
-    @MockBean JwtService jwt;
-    @MockBean ResponderFeignClient responders;
+    @MockitoBean UserService users;
+    @MockitoBean MyUserDetailsService details;
+    @MockitoBean JwtService jwt;
+    @MockitoBean ResponderFeignClient responders;
     String body = "{\"username\":\"staff\",\"password\":\"test-password\",\"role\":\"ADMIN\"}";
     @Test void existingAdminLoginUsesStoredRole() throws Exception {
         User account = new User(1L,"staff",new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("test-password"),Role.ADMIN);

@@ -43,8 +43,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authProvider(){
-        DaoAuthenticationProvider provider=new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider provider=new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(new BCryptPasswordEncoder(12));
         return provider;
     }
@@ -57,14 +56,14 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 //                        .requestMatchers("/responders/create/**","/responders/update","/responders/delete","/responders/getAll", "/incidents/{id}").hasRole("ADMIN")
 //                        .requestMatchers(("/responders/request-additional/{id}/{type}")).hasRole("RESPONDER")
-                        .requestMatchers(HttpMethod.GET, "/").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/locations/places").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login", "/incidents/create", "/incidents/erss-simulator").permitAll()
                         .requestMatchers("/register").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/user/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/responders/{id}/history").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))
                         .requestMatchers(HttpMethod.GET, "/incidents/{id}/dispatch-context").denyAll()
-                        .requestMatchers(HttpMethod.POST, "/locations/lookup").denyAll()
+                        .requestMatchers(HttpMethod.POST, "/locations/lookup", "/locations/distances").denyAll()
                         .requestMatchers(HttpMethod.GET, "/incidents/**", "/responders/**", "/logs/**", "/locations/**").hasAnyRole("ADMIN", "RESPONDER")
                         .requestMatchers(HttpMethod.PATCH, "/responders/{id}/{status}").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))

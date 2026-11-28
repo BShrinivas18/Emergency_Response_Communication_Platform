@@ -1,46 +1,11 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { ResponderManagementComponent } from "../../modules/admin/responder-management/responder-management.component";
-import { IncidentManagementComponent } from "../../modules/admin/incident-management/incident-management.component";
-import { AdminDashboardComponent } from "../../modules/admin/dashboard/dashboard.component";
+
 @Component({
-  standalone: true,
-  selector: 'app-admin-layout',
-  imports: [
-    CommonModule,
-    RouterModule,
-    ResponderManagementComponent,
-    IncidentManagementComponent,
-    AdminDashboardComponent
-],
-  templateUrl: './admin-layout.component.html',
-  styleUrls: ['./admin-layout.component.css']
+  standalone: true, selector: 'app-admin-layout', imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  templateUrl: './admin-layout.component.html'
 })
-export class AdminLayoutComponent implements OnInit {
-  // sidebarLinks = [
-  //   { href: 'dashboard', label: 'Dashboard', content: 'dashboard' },
-  //   { href: 'incident-management', label: 'Incident Management', content: 'incident-management' },
-  //   { href: 'responder-management', label: 'Responder Management', content: 'responder-management' }
-  // ];
-  links = ['Dashboard', 'Incident Management', 'Responder Management'];
-  selectedTab: string = this.links[0];
-  constructor(
-    private authService: AuthService
-  ) {
-
-  }
-
-  ngOnInit() {
-
-  }
-  // add logout function
-  logout() {
-
-    this.authService.logout();
-  }
-  setTab(tab: string) {
-    this.selectedTab = tab;
-  }
+export class AdminLayoutComponent {
+  constructor(public auth: AuthService) {}
 }

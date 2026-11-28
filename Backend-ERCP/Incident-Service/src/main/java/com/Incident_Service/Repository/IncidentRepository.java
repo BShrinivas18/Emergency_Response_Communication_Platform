@@ -14,6 +14,11 @@ public interface IncidentRepository extends JpaRepository<Incident,Integer> {
     List<Incident> findByVictimId(int victimId);
     Optional<Incident> findByErssHandoffRequestId(UUID requestId);
 
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("update Incident i set i.locationId = :location where i.incidentId = :id and i.locationId = 0 and i.status = :status and i.erssHandoff.state is null")
+    int confirmPending(int id, int location, IncidentStatus status);
+
     @Query(value = """
             SELECT * FROM incidents
             WHERE erss_next_attempt_at <= CURRENT_TIMESTAMP

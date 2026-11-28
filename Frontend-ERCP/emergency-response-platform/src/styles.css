@@ -1,7 +1,38 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource/roboto/300.css';
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/material-icons/400.css';
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+.material-icons {
+  display: inline-block;
+  font: normal 400 24px/1 "Material Icons";
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+.staff-shell { min-height:100vh; background:#faf8f2; color:#243536; font-family:Roboto,"Segoe UI",sans-serif }
+.staff-bar,.staff-nav,.staff-brand,.staff-metrics { display:flex; align-items:center; gap:1rem; flex-wrap:wrap }
+.staff-bar { padding:1rem max(5vw,1rem); border-bottom:1px solid #d6d8cf }
+.staff-brand { font-weight:700; margin-right:auto }
+.staff-shell a { color:#243536; text-underline-offset:.2em }
+.staff-bar button,.staff-metrics button { border:1px solid #a5afa7; border-radius:.4rem; background:#fffefa; color:#243536; padding:.5rem .8rem }
+.staff-content { width:min(90%,70rem); margin:auto; padding:2rem 0 }
+.staff-content h1 { font:normal clamp(2.2rem,5vw,3.3rem)/1.1 Georgia,serif; margin:0 0 1.5rem }
+.staff-panel { padding:1.5rem; border:1px solid #d6d8cf; border-radius:.8rem; background:#fffefa }
+.staff-panel h2 { font:600 1.2rem/1.4 Roboto,sans-serif }
+.staff-login { max-width:32rem }
+.staff-metrics { align-items:stretch }
+.staff-metrics .staff-panel { flex:1 1 13rem }
+.staff-metrics strong { display:block; font:normal 2.25rem Georgia,serif }
+.staff-nav { margin-bottom:1.8rem }
+.staff-nav a { min-height:44px; padding:.65rem 0; text-decoration:none }
+.staff-nav .selected { box-shadow:inset 0 -2px #243536; font-weight:700 }
+.staff-shell :is(a,button,input):focus-visible { outline:3px solid #245e9a; outline-offset:2px }

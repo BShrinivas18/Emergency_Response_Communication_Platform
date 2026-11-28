@@ -2,7 +2,9 @@
   <h2 mat-dialog-title>Incident recorded</h2>
   <mat-dialog-content>
     <div class="alert alert-success" role="status">Report reference <strong>#{{ recorded.incidentId }}</strong></div>
-    <p>Responder assignment has yet to be confirmed.</p>
+    @if (recorded.incidentLocation.latitude == null) {
+      <p>Your address was recorded. Staff need to confirm its location before proximity assignment.</p>
+    } @else { <p>Responder assignment has yet to be confirmed.</p> }
     <a href="tel:112">Call 112 in India for immediate help</a>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
@@ -24,26 +26,25 @@
       </div>
       <fieldset>
         <legend>Incident location</legend>
-        <button mat-stroked-button type="button" (click)="fillLocation(true)" [disabled]="locationPending || submissionPending">
-          {{ locationPending ? 'Finding your locationâ€¦' : 'Use my location' }}
-        </button>
-        <p class="form-text" role="status">{{ locationMessage || 'Enter the coordinates of the incident. Device location can fill them if the incident is where you are.' }}</p>
-        <div class="coordinate-fields">
-          <div>
-            <label class="form-label" for="latitude">Latitude</label>
-            <input class="form-control" id="latitude" formControlName="latitude" type="number" step="any" min="-90" max="90" required>
-          </div>
-          <div>
-            <label class="form-label" for="longitude">Longitude</label>
-            <input class="form-control" id="longitude" formControlName="longitude" type="number" step="any" min="-180" max="180" required>
-          </div>
+        <label class="form-label" for="incident-address">Incident address or landmark</label>
+        <input class="form-control" id="incident-address" formControlName="address" maxlength="255"
+          placeholder="Street, landmark, locality and city" (input)="addressEdited()" aria-describedby="location-help">
+        <p id="location-help" class="form-text">Enter where it happened, or use your device location if you are at the scene.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button mat-stroked-button type="button" (click)="findPlaces()" [disabled]="searching || submissionPending || incidentForm.controls.address.value.trim().length < 3">
+            {{ searching ? 'Searching…' : 'Find matching places' }}
+          </button>
+          <button mat-stroked-button type="button" (click)="fillLocation()" [disabled]="locationPending || submissionPending">
+            {{ locationPending ? 'Finding location…' : 'Use my location' }}
+          </button>
         </div>
-        @if ((incidentForm.controls.latitude.touched || incidentForm.controls.longitude.touched)
-          && (incidentForm.controls.latitude.invalid || incidentForm.controls.longitude.invalid)) {
-          <p class="text-danger form-text">Enter a latitude from âˆ’90 to 90 and a longitude from âˆ’180 to 180.</p>
+        <p class="form-text" role="status">{{ locationMessage }}</p>
+        @for (place of matches; track place.id) {
+          <button type="button" class="btn btn-outline-secondary text-start w-100 mb-1" (click)="choosePlace(place)">{{ place.address }}</button>
         }
-        <label class="form-label mt-2" for="incident-address">Address or landmark (optional)</label>
-        <input class="form-control" id="incident-address" formControlName="address" maxlength="255">
+        @if (locationTouched && !point && !incidentForm.controls.address.value.trim()) {
+          <p role="alert" class="text-danger">Enter the incident address or use your location.</p>
+        }
       </fieldset>
       <div class="coordinate-fields">
         <div>

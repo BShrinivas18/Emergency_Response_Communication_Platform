@@ -7,6 +7,8 @@ import { BehaviorSubject, Observable, tap, timeout, map } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { Incident, IncidentStatus, IncidentType,IncidentTypeMapping } from '../../shared/models/incident.model';
 import { IncidentSubmissionConfirmationComponent } from '../../shared/components/incident-submission-confirmation/incident-submission-confirmation.component';
+interface ReportLocation {latitude?: number; longitude?: number; address?: string}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -24,7 +26,9 @@ export class EmergencyService {
     
   }
 
-  reportIncident(incident: Incident): Observable<Incident> {
+  reportIncident(incident: Omit<Incident, 'incidentLocation' | 'victimLocation'> & {
+    incidentLocation: ReportLocation; victimLocation: ReportLocation;
+  }): Observable<Incident> {
     const payload = {
       type: IncidentTypeMapping[incident.type] || incident.type,
       incidentLocation: incident.incidentLocation,

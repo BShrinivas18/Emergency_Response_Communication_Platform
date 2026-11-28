@@ -1,5 +1,6 @@
 
 
+import { AuthService } from '../../../core/services/auth.service';
 import { Component } from '@angular/core';
 import { IncidentComponent } from '../active-incidents/active-incidents.component';
 import { IncidentHistoryComponent } from '../past-incidents/past-incidents.component';
@@ -12,4 +13,4 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
-export class ResponderDashboardComponent {}
+export class ResponderDashboardComponent { constructor(public auth: AuthService) {} }

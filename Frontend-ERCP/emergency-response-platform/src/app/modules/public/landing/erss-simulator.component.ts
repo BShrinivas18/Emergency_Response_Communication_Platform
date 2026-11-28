@@ -16,7 +16,7 @@ interface SimulatorReceipt {
   standalone: true,
   imports: [MatButtonModule, RouterLink],
   templateUrl: './erss-simulator.component.html',
-  styleUrl: './landing.component.css'
+  styleUrl: './erss-simulator.component.css'
 })
 export class ErssSimulatorComponent {
   private readonly http = inject(HttpClient);

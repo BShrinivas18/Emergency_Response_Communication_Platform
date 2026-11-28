@@ -56,6 +56,22 @@ class IncidentIntakeTest {
         assertThrows(IllegalArgumentException.class, () -> service.reportIncident(request));
         verifyNoInteractions(repository, locations, responders, victims, logs);
     }
+    @Test void addressOnlyReportKeepsLandmarkAndWaitsForConfirmation() {
+        request.setType(IncidentType.FIRE);
+        request.setIncidentLocation(new LocationDTO(0, null, null, "  Library, north entrance  "));
+        var receipt = service.reportIncident(request);
+        assertEquals(42, receipt.getIncidentId());
+        assertEquals("Library, north entrance", receipt.getIncidentLocation().getAddress());
+        assertNull(receipt.getIncidentLocation().getLatitude());
+        assertNull(receipt.getIncidentLocation().getLongitude());
+        verify(repository).saveAndFlush(argThat(incident -> incident.getLocationId() == 0));
+        verifyNoInteractions(locations, responders);
+    }
+    @Test void sosRequiresDevicePositionEvenWithAddress() {
+        request.setIncidentLocation(new LocationDTO(0, null, null, "Library"));
+        assertThrows(IllegalArgumentException.class, () -> service.reportIncident(request));
+        verifyNoInteractions(repository, responders);
+    }
     @Test void anonymousAccidentKeepsRequestedType() {
         request.setType(IncidentType.TRAFFIC_ACCIDENT); request.setVictimName("Anonymous");
         assertEquals(IncidentType.TRAFFIC_ACCIDENT, service.reportIncident(request).getType());

@@ -1,0 +1,8 @@
+{
+  "name": "Emergency Response Platform",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [4200],
+  "portsAttributes": {"4200": {"label": "Emergency Response Platform", "onAutoForward": "notify"}},
+  "otherPortsAttributes": {"onAutoForward": "ignore"},
+  "postStartCommand": "bash scripts/codespace-start.sh > /tmp/ercp-start.log 2>&1"
+}

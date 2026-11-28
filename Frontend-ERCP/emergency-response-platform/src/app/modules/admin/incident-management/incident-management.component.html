@@ -1,33 +1,9 @@
-<!-- <div class="space-y-8">
-    <h1 class="text-3xl font-bold text-gray-800">Incident Management</h1>
-    <div class="card">
-      <div class="card-content p-6">
-        <mat-tab-group>
-          <mat-tab label="All Incidents">
-            <app-incident-table (selectIncident)="selectIncident($event)"></app-incident-table>
-          </mat-tab>
-          <mat-tab label="Active Incidents">
-            <app-incident-table [status]="'active'" (selectIncident)="selectIncident($event)"></app-incident-table>
-          </mat-tab>
-          <mat-tab label="Resolved Incidents">
-            <app-incident-table [status]="'resolved'" (selectIncident)="selectIncident($event)"></app-incident-table>
-          </mat-tab>
-        </mat-tab-group>
-      </div>
-    </div>
-  
-    <app-incident-logs *ngIf="selectedIncident" 
-      [incidentId]="selectedIncident" 
-      (close)="closeLogs()">
-    </app-incident-logs>
-  </div> -->
-  
-  <div class="container py-5">
-    <!-- <h1 class="display-4 font-weight-bold text-dark">Incident Management</h1> -->
-    
+<div><h1>Incident management</h1>
+
+
     <div class="card shadow-sm">
       <div class="card-body">
-        <!-- Bootstrap Nav Tabs for incident categories -->
+
         <ul class="nav nav-tabs" id="incidentTabs" role="tablist">
           <li class="nav-item" role="presentation">
             <a class="nav-link active" id="all-incidents-tab" data-bs-toggle="tab" href="#all-incidents" role="tab" aria-controls="all-incidents" aria-selected="true">All Incidents</a>
@@ -52,12 +28,10 @@
         </div>
       </div>
     </div>
-  
-    <!-- Conditionally displaying the incident logs -->
-    <app-incident-logs *ngIf="selectedIncident" 
-      [incidentId]="selectedIncident" 
+
+
+    <app-incident-logs *ngIf="selectedIncident"
+      [incidentId]="selectedIncident"
       (close)="closeLogs()">
     </app-incident-logs>
   </div>
-  
-  

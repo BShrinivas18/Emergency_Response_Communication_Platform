@@ -13,6 +13,12 @@ import java.util.Set;
 @FeignClient(name = "LOCATION-SERVICE",path = "/locations")
 public interface LocationServiceClient {
 
+    record DistanceRequest(double latitude, double longitude, Set<Integer> ids) {}
+    record Distance(int locationId, double metres) {}
+
+    @PostMapping("/distances")
+    List<Distance> distances(@RequestBody DistanceRequest input);
+
     @GetMapping("/{id}")
     LocationDTO getLocationById(@PathVariable int id);
 

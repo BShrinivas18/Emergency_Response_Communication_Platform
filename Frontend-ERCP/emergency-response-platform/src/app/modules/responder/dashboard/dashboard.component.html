@@ -1,4 +1,5 @@
-<div class="container py-4">
+<div class="staff-shell"><header class="staff-bar"><div class="staff-brand"><img src="beacon.svg" width="36" height="36" alt="">Emergency Response Platform</div><button type="button" (click)="auth.logout()">Sign out</button></header>
+<main class="staff-content"><h1>Responder dashboard</h1>
   <app-profile-header #profile (statusChanged)="assignment.refresh(); history.refresh()"></app-profile-header>
   <button class="btn btn-outline-primary my-3" type="button"
     [disabled]="profile.statusPending || assignment.loading"
@@ -7,4 +8,4 @@
     <div class="col-md-6"><app-incident #assignment></app-incident></div>
     <div class="col-md-6"><app-incident-history #history></app-incident-history></div>
   </div>
-</div>
+</main></div>

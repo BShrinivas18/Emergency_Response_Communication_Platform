@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -13,7 +12,7 @@ import { SOSAlertConfirmationComponent } from '../../../shared/components/sos-al
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [MatDialogModule, MatButtonModule, RouterLink],
+  imports: [MatDialogModule, RouterLink],
   templateUrl: './landing.component.html',
   styleUrls: ['./landing.component.css']
 })
@@ -48,7 +47,7 @@ export class LandingComponent {
         this.submissionError = 'SOS receipt was not confirmed. For urgent help in India, call 112.';
       }
     } catch {
-      this.submissionError = 'Device location is unavailable, so no report sent. Enter the location in Report an incident or call 112 in India.';
+      this.submissionError = 'Device location is unavailable, so no report sent. Enter an address in Report an incident or call 112 in India.';
     } finally {
       this.submissionPending = false;
     }

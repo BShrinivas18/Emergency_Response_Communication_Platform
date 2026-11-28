@@ -14,6 +14,10 @@ export class IncidentManagementService {
 
   constructor(private http: HttpClient) {}
 
+  confirmPlace(incidentId: number, placeId: number): Observable<void> {
+    return this.http.put<void>(this.baseUrl + '/incidents/' + incidentId + '/verified-place/' + placeId, {});
+  }
+
   // Method to get JWT token from local storage
   private getAuthHeaders(): HttpHeaders {
     const token = sessionStorage.getItem('jwt');

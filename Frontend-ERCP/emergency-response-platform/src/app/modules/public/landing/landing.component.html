@@ -1,24 +1,64 @@
-<header class="platform-header">
-  <div class="platform-header-inner">
-    <h1>Emergency Response Platform</h1>
-    <a mat-stroked-button routerLink="/login">Staff sign-in</a>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="wordmark">
+      <img src="beacon.svg" alt="" width="38" height="38">
+      <span>Emergency Response Platform</span>
+    </div>
+    <a class="staff-link" routerLink="/login">
+      Staff sign-in
+      <svg class="icon" aria-hidden="true"><use href="report-icons.svg#sign-in"/></svg>
+    </a>
   </div>
 </header>
 
-<main class="public-actions">
-  <section class="card shadow-sm">
-    <div class="card-body p-4">
-      <h2 class="h4">Report an emergency</h2>
-      <p class="text-muted">For immediate help in India, <a href="tel:112">call 112</a>. Reports here are separate from the official emergency service.</p>
-      <div class="action-buttons">
-        <button mat-flat-button type="button" (click)="openIncidentReportModal()">Report an incident</button>
-        <button class="btn btn-danger" type="button" (click)="sendSOSAlert()" [disabled]="submissionPending">
-          {{ submissionPending ? 'Sending SOS…' : 'Send SOS from my location' }}
+<main class="wrap">
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro-copy">
+      <h1 id="page-title">Report an <em>emergency.</em></h1>
+      <p>For immediate help in India, call emergency services directly. Online reports go to this platform separately.</p>
+      <a class="call-link" href="tel:112">
+        <svg class="icon" aria-hidden="true"><use href="report-icons.svg#phone"/></svg>
+        Call 112
+      </a>
+    </div>
+    <div class="neighbourhood" aria-hidden="true"></div>
+  </section>
+
+  <section class="reporting" aria-labelledby="report-heading">
+    <h2 id="report-heading">Choose how to report</h2>
+    <div class="choices">
+      <article class="choice">
+        <div class="choice-heading">
+          <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="report-icons.svg#report"/></svg></span>
+          <h3>Detailed report</h3>
+        </div>
+        <p>Describe the type of incident and where it happened. You can add a landmark and contact details.</p>
+        <button class="action" type="button" (click)="openIncidentReportModal()" [disabled]="submissionPending">
+          Report an incident
+          <svg class="icon" aria-hidden="true"><use href="report-icons.svg#arrow"/></svg>
         </button>
-      </div>
-      @if (submissionError) {
-        <div class="alert alert-warning mt-3 mb-0" role="alert">{{ submissionError }}</div>
-      }
+      </article>
+
+      <article class="choice sos">
+        <div class="choice-heading">
+          <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="report-icons.svg#sos"/></svg></span>
+          <h3>Quick SOS</h3>
+        </div>
+        <p>Send an SOS report using this device’s location. Use this when you’re at the scene.</p>
+        <button class="action" type="button" (click)="sendSOSAlert()" [disabled]="submissionPending">
+          {{ submissionPending ? 'Sending SOS…' : 'Send SOS from my location' }}
+          <svg class="icon" aria-hidden="true"><use href="report-icons.svg#arrow"/></svg>
+        </button>
+        <span class="visually-hidden" role="status">{{ submissionPending ? 'Requesting location and sending your SOS.' : '' }}</span>
+        @if (submissionError) {
+          <p class="feedback" role="alert">{{ submissionError }}</p>
+        }
+      </article>
     </div>
   </section>
+
+  <details class="after-report">
+    <summary>What happens after I submit a report?</summary>
+    <p>When the platform records your report, you’ll see a reference number. Keep it for your records. A responder assignment is confirmed separately.</p>
+  </details>
 </main>

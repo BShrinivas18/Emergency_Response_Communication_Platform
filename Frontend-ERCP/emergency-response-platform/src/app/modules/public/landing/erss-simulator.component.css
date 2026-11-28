@@ -1,0 +1,26 @@
+.platform-header {
+  border-bottom: 1px solid #dce6f1;
+  background: #f4f8fc;
+}
+
+.platform-header-inner {
+  max-width: 70rem;
+  margin: auto;
+  padding: .875rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.platform-header h1 {
+  margin: 0;
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+}
+
+.public-actions {
+  max-width: 46rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}

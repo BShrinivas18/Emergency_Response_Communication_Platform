@@ -16,5 +16,5 @@ public class VictimDTO {
     private int victimId;
     private String name;
     private String contactInfo;
-    private int locationId;
+    private Integer locationId;
 }
