@@ -27,6 +27,14 @@ class LocationProximityPostgresTest {
     @Autowired MockMvc mvc;
     @Autowired LocationRepository locations;
 
+    @Test void staffCanCreateAResponderPointWithoutSupplyingAnId() throws Exception {
+        mvc.perform(post("/locations").contentType("application/json")
+                        .content("{\"latitude\":12.5,\"longitude\":77.5,\"address\":\"Test station\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.locationId").isNumber())
+                .andExpect(jsonPath("$.latitude").value(12.5));
+    }
+
     @Test void exactLookupHandlesLegacyDuplicatesAndBatchReturnsOnlyRequestedCoordinates() throws Exception {
         Location first = locations.save(new Location(0, -32.43, 120.15, "First station"));
         Location duplicate = locations.save(new Location(0, -32.43, 120.15, "Second station"));

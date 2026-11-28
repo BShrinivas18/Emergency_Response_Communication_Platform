@@ -10,7 +10,7 @@
 
 // }
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { IncidentReport } from '../../../shared/models/incident.model';
 import { CommonModule } from '@angular/common';
 import { EmergencyService } from '../../../core/services/emergency.service';
@@ -19,6 +19,7 @@ import { EmergencyService } from '../../../core/services/emergency.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './incident-report.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./incident-report.component.css']
 })
 export class IncidentReportComponent {

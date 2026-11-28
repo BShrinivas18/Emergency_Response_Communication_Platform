@@ -33,7 +33,7 @@
 
 
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Stage, IncidentStatus } from '../../../shared/models/incident.model';
 import { CommonModule } from '@angular/common';
 
@@ -42,6 +42,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './incident-progress.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./incident-progress.component.css']
 })
 export class IncidentProgressComponent {

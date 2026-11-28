@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ResponderService, ResponderType } from '../../../core/services/responder.service';
 import { Incident } from '../../../shared/models/incident.model';
@@ -12,6 +12,7 @@ import { finalize, of, switchMap, timeout } from 'rxjs';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './active-incidents.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./active-incidents.component.css']
 })
 export class IncidentComponent implements OnInit {

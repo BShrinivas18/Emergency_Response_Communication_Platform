@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LogService, LogDTO } from '../../../../core/services/log.service';
@@ -15,6 +15,7 @@ import { MatNativeDateModule } from '@angular/material/core';
   selector: 'app-incident-log-table',
   templateUrl: './incident-log-table.component.html',
   styleUrls: ['./incident-log-table.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     FormsModule,

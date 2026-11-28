@@ -7,7 +7,8 @@ import { API_ORIGIN } from '../api.config';
 export class AuthInterceptor implements HttpInterceptor {
   constructor(private auth: AuthService) {}
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const publicRequest = request.url === `${API_ORIGIN}/incidents/create` || request.url === `${API_ORIGIN}/login`;
+    const publicRequest = request.url === `${API_ORIGIN}/incidents/create` || request.url === `${API_ORIGIN}/login`
+      || (request.method === 'GET' && request.url === `${API_ORIGIN}/locations/places`);
     if (publicRequest || !request.url.startsWith(API_ORIGIN + '/')) return next.handle(request);
 
     const token = this.auth.getToken();

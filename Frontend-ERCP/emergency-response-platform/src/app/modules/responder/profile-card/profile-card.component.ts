@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { finalize, timeout } from 'rxjs';
 import { ResponderDTO, ResponderService, ResponderStatus } from '../../../core/services/responder.service';
@@ -9,6 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './profile-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./profile-card.component.css']
 })
 export class ProfileHeaderComponent implements OnInit {

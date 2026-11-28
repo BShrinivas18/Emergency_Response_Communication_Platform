@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MatDialogModule } from '@angular/material/dialog';
@@ -15,6 +15,7 @@ import { Incident, IncidentType } from '../../models/incident.model';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatDialogModule, MatButtonModule],
   templateUrl: './incident-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./incident-modal.component.css']
 })
 export class IncidentReportModalComponent {
@@ -91,7 +92,7 @@ export class IncidentReportModalComponent {
       const point = await this.locationService.getCurrentLocation();
       if (revision !== this.revision) return;
       this.point = {latitude: point.latitude, longitude: point.longitude};
-      this.locationMessage = 'Using this device’s location at the scene.';
+      this.locationMessage = 'Using this deviceâ€™s location at the scene.';
     } catch {
       if (revision === this.revision) this.locationMessage = 'Device location is unavailable. Enter an address or landmark.';
     } finally { this.locationPending = false; }

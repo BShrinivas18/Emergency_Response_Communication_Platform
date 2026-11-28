@@ -69,7 +69,7 @@
 
 
 
-import { Component, Input, Output, EventEmitter, OnInit, Inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { ResponderService, ResponderDTO } from '../../../../core/services/responder.service';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
@@ -82,6 +82,7 @@ import { CommonModule } from '@angular/common';
   imports: [MatDialogModule, MatCardModule,MatButtonModule, CommonModule,ResponderFormComponent],
   selector: 'app-responder-details',
   templateUrl: './responder-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-details.component.css'],
 })
 export class ResponderDetailsComponent implements OnInit {

@@ -1,7 +1,7 @@
 <h1>Operations overview</h1>
 <div class="staff-metrics">
-<section class="staff-panel"><h2>Active incidents</h2><strong>{{ activeIncidents ?? '—' }}</strong></section>
-<section class="staff-panel"><h2>Available responders</h2><strong>{{ numberOfResponders ?? '—' }}</strong>
+<section class="staff-panel"><h2>Active incidents</h2><strong>{{ activeIncidents ?? 'â€”' }}</strong></section>
+<section class="staff-panel"><h2>Available responders</h2><strong>{{ numberOfResponders ?? 'â€”' }}</strong>
 <button type="button" (click)="togglerespondertable()">{{ showrespondertable ? 'Hide' : 'Show' }} responders</button></section></div>
 @if (showrespondertable) { <app-responder-table /> }
 <section class="staff-panel mt-4"><h2>Incident activity</h2><app-incident-log-table /></section>

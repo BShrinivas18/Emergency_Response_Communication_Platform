@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { finalize, of, switchMap, timeout } from 'rxjs';
@@ -11,6 +11,7 @@ import { ResponderService, ResponderDTO, ResponderStatus, ResponderType } from '
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './responder-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-form.component.css']
 })
 export class ResponderFormComponent implements OnInit {

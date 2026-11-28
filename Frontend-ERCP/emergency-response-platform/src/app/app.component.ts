@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 // import { RouterOutlet } from '@angular/router';
 import { LandingComponent } from './modules/public/landing/landing.component';
@@ -12,6 +12,7 @@ import { ResponderDashboardComponent} from './modules/responder/dashboard/dashbo
   standalone: true,
   imports: [ RouterModule],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.css'
 
 })

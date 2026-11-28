@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { CommonModule } from '@angular/common';
@@ -29,6 +29,7 @@ import { AuthService } from '../../../core/services/auth.service';
 
   ],
   templateUrl: './responder-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-management.component.css']
 })
 export class ResponderManagementComponent {

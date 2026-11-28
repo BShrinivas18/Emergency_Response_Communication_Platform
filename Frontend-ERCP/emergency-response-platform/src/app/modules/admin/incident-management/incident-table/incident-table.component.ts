@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { IncidentManagementService } from '../../../../core/services/incident-management.service';
 import { LocationService, AddressCandidate } from '../../../../core/services/location.service';
@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
   imports: [CommonModule, MatTableModule, MatButtonModule],
   selector: 'app-incident-table',
   templateUrl: './incident-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./incident-table.component.css'],
 })
 export class IncidentTableComponent implements OnInit {

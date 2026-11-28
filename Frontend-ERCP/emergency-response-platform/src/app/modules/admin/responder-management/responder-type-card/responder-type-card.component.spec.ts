@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ResponderTypeCardComponent } from './responder-type-card.component';
+import { ResponderTypeCardsComponent } from './responder-type-card.component';
 
-describe('ResponderTypeCardComponent', () => {
-  let component: ResponderTypeCardComponent;
-  let fixture: ComponentFixture<ResponderTypeCardComponent>;
+describe('ResponderTypeCardsComponent', () => {
+  let component: ResponderTypeCardsComponent;
+  let fixture: ComponentFixture<ResponderTypeCardsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ResponderTypeCardComponent]
+      imports: [ResponderTypeCardsComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ResponderTypeCardComponent);
+    fixture = TestBed.createComponent(ResponderTypeCardsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -28,7 +28,7 @@
 
 
 
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ResponderService, ResponderDTO } from '../../../../core/services/responder.service'; // Import the ResponderService
 
@@ -37,6 +37,7 @@ import { ResponderService, ResponderDTO } from '../../../../core/services/respon
   selector: 'app-responder-table',
   imports: [CommonModule],
   templateUrl: './responder-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-table.component.css']
 })
 export class ResponderTableComponent implements OnInit {

@@ -1,18 +1,20 @@
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SosAlertModalComponent } from './sos-alert-modal.component';
+import { SOSAlertConfirmationComponent } from './sos-alert-modal.component';
 
-describe('SosAlertModalComponent', () => {
-  let component: SosAlertModalComponent;
-  let fixture: ComponentFixture<SosAlertModalComponent>;
+describe('SOSAlertConfirmationComponent', () => {
+  let component: SOSAlertConfirmationComponent;
+  let fixture: ComponentFixture<SOSAlertConfirmationComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SosAlertModalComponent]
+      providers: [{provide: MatDialogRef, useValue: {close: jasmine.createSpy('close')}}, {provide: MAT_DIALOG_DATA, useValue: {incident: {incidentId: 42, incidentLocation: {address: 'Test library'}}}}],
+      imports: [SOSAlertConfirmationComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(SosAlertModalComponent);
+    fixture = TestBed.createComponent(SOSAlertConfirmationComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

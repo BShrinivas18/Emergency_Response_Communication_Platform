@@ -10,7 +10,7 @@
 
 // }
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommunicationEntry } from '../../../shared/models/incident.model';
 import { CommonModule } from '@angular/common';
 import { IncidentManagementService } from '../../../core/services/incident-management.service';
@@ -21,6 +21,7 @@ import { EmergencyService } from '../../../core/services/emergency.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './communication-log.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./communication-log.component.css']
 })
 export class CommunicationLogComponent {

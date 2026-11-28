@@ -1,5 +1,5 @@
 <h5>Responder history</h5><p role="status">{{ message }}</p>
 <div *ngFor="let event of events">
-  <p>{{ event.occurredAt }} — {{ event.eventType }} — Incident {{ event.incidentId || 'none' }}</p>
+  <p>{{ event.occurredAt }} â€” {{ event.eventType }} â€” Incident {{ event.incidentId || 'none' }}</p>
   <p>{{ event.previousStatus }} to {{ event.newStatus }}</p>
 </div>

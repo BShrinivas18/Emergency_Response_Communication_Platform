@@ -34,7 +34,7 @@
 // }
 
 
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -55,6 +55,7 @@ import { RouterModule, Router } from '@angular/router';
     RouterModule
   ],
   templateUrl:  './incident-submission-confirmation.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './incident-submission-confirmation.component.css',
 })
 export class IncidentSubmissionConfirmationComponent {

@@ -1,7 +1,8 @@
-import { UserModel } from './user.model';
+import { Role } from './user.model';
 
-describe('UserModel', () => {
-  it('should create an instance', () => {
-    expect(new UserModel()).toBeTruthy();
+describe('Staff roles', () => {
+  it('uses the roles returned by staff authentication', () => {
+    expect(Role.ADMIN.toString()).toBe('ADMIN');
+    expect(Role.RESPONDER.toString()).toBe('RESPONDER');
   });
 });

@@ -10,12 +10,13 @@
 
 // }
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone:true,
   selector: 'app-dashboard-card',
   templateUrl: './dashboard-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dashboard-card.component.css']
 })
 export class DashboardCardComponent {

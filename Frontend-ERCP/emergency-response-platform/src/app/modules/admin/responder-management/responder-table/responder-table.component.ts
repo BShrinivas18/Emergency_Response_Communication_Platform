@@ -1,5 +1,5 @@
 
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ResponderService, ResponderType, ResponderDTO } from '../../../../core/services/responder.service';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
@@ -15,6 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
   selector: 'app-responder-table',
   imports: [CommonModule, MatTableModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule,MatFormFieldModule],
   templateUrl: './responder-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-table.component.css'],
 })
 export class ResponderTableComponent implements OnInit {

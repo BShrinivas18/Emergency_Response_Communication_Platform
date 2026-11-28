@@ -82,7 +82,7 @@
 
 
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { IncidentReport, Stage, CommunicationEntry } from '../../../shared/models/incident.model';
 import { IncidentReportComponent } from '../incident-report/incident-report.component';
 import { IncidentProgressComponent } from '../incident-progress/incident-progress.component'; 
@@ -93,6 +93,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [IncidentReportComponent, IncidentProgressComponent, CommunicationLogComponent, CommonModule, ],
   templateUrl: './dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {

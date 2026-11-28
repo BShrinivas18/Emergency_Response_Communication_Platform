@@ -36,7 +36,7 @@
 // }
 
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { IncidentManagementService } from '../../../../core/services/incident-management.service';
@@ -46,6 +46,7 @@ import { IncidentManagementService } from '../../../../core/services/incident-ma
   imports: [CommonModule, MatIconModule, MatButtonModule],
   selector: 'app-incident-logs',
   templateUrl: './incident-logs.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./incident-logs.component.css'],
 })
 export class IncidentLogsComponent implements OnInit, OnDestroy {

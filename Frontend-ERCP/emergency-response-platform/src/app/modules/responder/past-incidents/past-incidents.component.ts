@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { API_ORIGIN } from '../../../core/api.config';
 @Component({selector: 'app-incident-history', standalone: true, imports: [CommonModule],
- templateUrl: './past-incidents.component.html', styleUrls: ['./past-incidents.component.css']})
+ templateUrl: './past-incidents.component.html', changeDetection: ChangeDetectionStrategy.Eager,
+ styleUrls: ['./past-incidents.component.css']})
 export class IncidentHistoryComponent implements OnInit {
   events: {incidentId: number | null; eventType: string; previousStatus: string; newStatus: string; occurredAt: string}[] = [];
   message = 'Loading history...';

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PastIncidentsComponent } from './past-incidents.component';
+import { IncidentHistoryComponent } from './past-incidents.component';
 
-describe('PastIncidentsComponent', () => {
-  let component: PastIncidentsComponent;
-  let fixture: ComponentFixture<PastIncidentsComponent>;
+describe('IncidentHistoryComponent', () => {
+  let component: IncidentHistoryComponent;
+  let fixture: ComponentFixture<IncidentHistoryComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PastIncidentsComponent]
+      imports: [IncidentHistoryComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(PastIncidentsComponent);
+    fixture = TestBed.createComponent(IncidentHistoryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

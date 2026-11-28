@@ -1,3 +1,4 @@
+import { MatDialogRef } from '@angular/material/dialog';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ResponderFormComponent } from './responder-form.component';
@@ -8,6 +9,7 @@ describe('ResponderFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [{provide: MatDialogRef, useValue: {close: jasmine.createSpy('close')}}],
       imports: [ResponderFormComponent]
     })
     .compileComponents();

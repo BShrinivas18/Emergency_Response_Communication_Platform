@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
@@ -16,6 +16,7 @@ interface SimulatorReceipt {
   standalone: true,
   imports: [MatButtonModule, RouterLink],
   templateUrl: './erss-simulator.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './erss-simulator.component.css'
 })
 export class ErssSimulatorComponent {

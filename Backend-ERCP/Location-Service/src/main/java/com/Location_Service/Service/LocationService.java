@@ -87,7 +87,6 @@ public class LocationService {
     private Location convertToEntity(LocationDTO dto) {
 
         Location location = new Location();
-        location.setLocationId(dto.getLocationId());
         location.setLatitude(dto.getLatitude());
         location.setLongitude(dto.getLongitude());
         location.setAddress(dto.getAddress());

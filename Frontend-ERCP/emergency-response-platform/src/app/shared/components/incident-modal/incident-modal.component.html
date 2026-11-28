@@ -32,10 +32,10 @@
         <p id="location-help" class="form-text">Enter where it happened, or use your device location if you are at the scene.</p>
         <div class="d-flex flex-wrap gap-2">
           <button mat-stroked-button type="button" (click)="findPlaces()" [disabled]="searching || submissionPending || incidentForm.controls.address.value.trim().length < 3">
-            {{ searching ? 'Searching…' : 'Find matching places' }}
+            {{ searching ? 'Searchingâ€¦' : 'Find matching places' }}
           </button>
           <button mat-stroked-button type="button" (click)="fillLocation()" [disabled]="locationPending || submissionPending">
-            {{ locationPending ? 'Finding location…' : 'Use my location' }}
+            {{ locationPending ? 'Finding locationâ€¦' : 'Use my location' }}
           </button>
         </div>
         <p class="form-text" role="status">{{ locationMessage }}</p>

@@ -10,7 +10,7 @@
 
 // }
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { IncidentLogTableComponent } from './incident-log-table/incident-log-table.component';
 import { ResponderTableComponent } from './responder-table/responder-table.component';
 import { CommonModule } from '@angular/common';
@@ -23,6 +23,7 @@ import { IncidentManagementService } from '../../../core/services/incident-manag
   imports:[IncidentLogTableComponent,ResponderTableComponent,CommonModule],
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dashboard.component.css']
 })
 export class AdminDashboardComponent {

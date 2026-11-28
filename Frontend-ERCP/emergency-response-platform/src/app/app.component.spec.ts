@@ -20,10 +20,10 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('emergency-response-platform');
   });
 
-  it('should render title', () => {
+  it('renders the route outlet', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, emergency-response-platform');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });

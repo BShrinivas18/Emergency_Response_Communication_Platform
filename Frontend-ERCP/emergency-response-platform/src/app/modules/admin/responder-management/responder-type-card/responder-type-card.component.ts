@@ -1,6 +1,6 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { ResponderType } from '../../../../core/services/responder.service';
@@ -15,6 +15,7 @@ import { ResponderType } from '../../../../core/services/responder.service';
   imports: [MatCardModule, MatIconModule, CommonModule],
   selector: 'app-responder-type-cards',
   templateUrl: './responder-type-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-type-card.component.css']
 })
 export class ResponderTypeCardsComponent {
