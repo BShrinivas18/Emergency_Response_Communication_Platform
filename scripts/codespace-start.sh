@@ -29,6 +29,8 @@ if [[ -z "${CODESPACE_NAME:-}" && -r /workspaces/.codespaces/shared/environment-
 fi
 export CORS_ORIGINS="http://localhost:4200,http://127.0.0.1:4200,https://${CODESPACE_NAME:?}-4200.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 export SPRING_JPA_SHOW_SQL=false EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://127.0.0.1:8761/eureka/
+export EUREKA_CLIENT_REGISTRY_FETCH_INTERVAL_SECONDS=5 EUREKA_SERVER_USE_READ_ONLY_RESPONSE_CACHE=false
+export SPRING_CLOUD_LOADBALANCER_CACHE_ENABLED=false
 export SERVER_ADDRESS=127.0.0.1 EUREKA_INSTANCE_IP_ADDRESS=127.0.0.1 EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
 export ERCP_ERSS_SIMULATOR_ENABLED=false
 db=ercp-spatial-db
@@ -92,13 +94,15 @@ for i in "${!services[@]}"; do
   svc=${services[$i]}
   export SERVER_PORT=${ports[$i]} SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:55432/ercp_${databases[$i]}"
   jars=("$root/Backend-ERCP/$svc/target/"*.jar)
-  start_one "$svc" "${jars[0]}" "$JAVA_HOME/bin/java" -Xms32m -Xmx160m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC -jar "${jars[0]}"
+  health_args=()
+  if [[ "$svc" == Incident-Service || "$svc" == Responder-Service ]]; then
+    health_args+=(--management.endpoint.health.show-details=always)
+  fi
+  start_one "$svc" "${jars[0]}" "$JAVA_HOME/bin/java" -Xms32m -Xmx160m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC -jar "${jars[0]}" "${health_args[@]}"
 done
 start_one frontend "$root/scripts/serve-frontend.cjs" node "$root/scripts/serve-frontend.cjs"
 for ((i=0;i<120;i++)); do
-  if curl -fsS -H 'Accept: application/json' http://127.0.0.1:8761/eureka/apps | \
-    python3 -c 'import json,sys; a=json.load(sys.stdin)["applications"]["application"]; names={r["name"] for r in a if any(i["status"]=="UP" for i in r["instance"])};sys.exit(not {"API-GATEWAY-SERVER","INCIDENT-SERVICE","RESPONDER-SERVICE","VICTIM-SERVICE","LOCATION-SERVICE","LOG-SERVICE","USER-SERVICE"}.issubset(names))' 2>/dev/null \
-    && curl -fsS 'http://127.0.0.1:4200/api/locations/places?q=Readiness' >/dev/null; then
+  if python3 scripts/codespace-ready.py; then
     echo "Ready: https://${CODESPACE_NAME}-4200.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
     exit 0
   fi
