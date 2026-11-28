@@ -24,11 +24,18 @@ export PATH="${JAVA_HOME:?Java 21 required}/bin:$PATH"
 java -version
 export RDS_PASSWORD="$POSTGRES_PASSWORD" SPRING_DATASOURCE_PASSWORD="$POSTGRES_PASSWORD" SPRING_DATASOURCE_USERNAME=ercp_dev
 export SPRING_PROFILES_ACTIVE=local ERCP_LOCAL_ADMIN_USERNAME=local-admin ERCP_SPATIAL_ENABLED=true
+if [[ -z "${CODESPACE_NAME:-}" && -r /workspaces/.codespaces/shared/environment-variables.json ]]; then
+  CODESPACE_NAME=$(python3 -c 'import json; print(json.load(open("/workspaces/.codespaces/shared/environment-variables.json")).get("CODESPACE_NAME", ""))')
+fi
 export CORS_ORIGINS="http://localhost:4200,http://127.0.0.1:4200,https://${CODESPACE_NAME:?}-4200.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
 export SPRING_JPA_SHOW_SQL=false EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://127.0.0.1:8761/eureka/
 export SERVER_ADDRESS=127.0.0.1 EUREKA_INSTANCE_IP_ADDRESS=127.0.0.1 EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
 export ERCP_ERSS_SIMULATOR_ENABLED=false
 db=ercp-spatial-db
+for ((i=0;i<60;i++)); do
+  if docker info >/dev/null 2>&1; then break; fi
+  sleep 1
+done
 if ! docker image inspect ercp-spatial:pg17 >/dev/null 2>&1; then
   docker build -t ercp-spatial:pg17 .devcontainer/database
 fi

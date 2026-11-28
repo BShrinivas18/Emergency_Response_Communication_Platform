@@ -98,15 +98,27 @@ class ResponderAssignmentTest {
     }
 
     @Test void reportsWhenTheRequestedTypeIsUnavailableWithoutBroaderFallback() {
-        when(incidents.getDispatchContext(42)).thenReturn(activeIncident());
+        IncidentDTO incident = activeIncident();
+        incident.setLocationId(90);
+        when(incidents.getDispatchContext(42)).thenReturn(incident);
         when(responders.findByStatusAndIncidentIdIsNullAndTypeIn(AVAILABLE, Set.of(FIREFIGHTER))).thenReturn(List.of());
 
         assertFalse(service.requestAdditionalResponders(42, FIREFIGHTER));
         verifyNoInteractions(locations, events);
     }
 
+    @Test void writtenAddressWithoutPositionCannotAssignEvenWhenRespondersAreAvailable() {
+        var incident = activeIncident();
+        when(incidents.getDispatchContext(42)).thenReturn(incident);
+        service.assignAppropriateResponder(incident);
+        assertEquals(422, assertThrows(ResponseStatusException.class,
+                () -> service.requestAdditionalResponders(42, FIREFIGHTER)).getStatusCode().value());
+        verifyNoInteractions(responders, events, locations, logs, jdbc);
+    }
+
     @Test void simulatorAndClosedReportsCannotAssignPlatformResponders() {
         IncidentDTO incident = activeIncident();
+        incident.setLocationId(90);
         incident.setSimulatorReport(true);
         when(incidents.getDispatchContext(42)).thenReturn(incident);
         service.assignAppropriateResponder(incident);

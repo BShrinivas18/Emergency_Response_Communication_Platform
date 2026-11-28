@@ -145,7 +145,7 @@ public class ResponderService {
                         || status == ResponderStatus.REACHED_LOCATION) {
                     try {
                         IncidentDTO incident = incidentServiceClient.getDispatchContext(incidentId);
-                        if (isDispatchable(incident) && incident.getStatus() == IncidentStatus.NEW) {
+                        if (incident != null && !incident.isSimulatorReport() && incident.getStatus() == IncidentStatus.NEW) {
                             incidentServiceClient.updateIncidentStatus(incidentId, IncidentStatus.IN_PROGRESS);
                         }
                     } catch (RuntimeException e) {
