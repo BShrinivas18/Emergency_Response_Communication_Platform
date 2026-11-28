@@ -12,6 +12,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/admin-layout/admin-layout.component').then(m => m.AdminLayoutComponent),
     canActivate: [authGuard], data: { roles: ['ADMIN'] },
     children: [
+      { path: 'responders/:id/dashboard', loadComponent: () => import('./modules/responder/dashboard/dashboard.component').then(m => m.ResponderDashboardComponent) },
       { path: 'dashboard', loadComponent: () => import('./modules/admin/dashboard/dashboard.component').then(m => m.AdminDashboardComponent) },
       { path: 'incident-management', loadComponent: () => import('./modules/admin/incident-management/incident-management.component').then(m => m.IncidentManagementComponent) },
       { path: 'responder-management', loadComponent: () => import('./modules/admin/responder-management/responder-management.component').then(m => m.ResponderManagementComponent) },

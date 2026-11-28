@@ -7,6 +7,9 @@ import { User } from '../../shared/models/user.model';
 export interface ResponderDTO {
   responderId: number;
   name: string;
+  loginName?: string;
+  qualifiedUntil?: string;
+  positionConfirmedAt?: string;
   stationLocation: string;
   status: ResponderStatus;
   type: ResponderType;

@@ -78,7 +78,7 @@ public class IncidentService {
         // Best effort only. A durable retry/outbox is a separately reviewed follow-up.
         try { logIncident(incident); }
         catch (RuntimeException e) { log.warn("Incident stored; audit delivery not confirmed"); }
-        try { if (!addressOnly) responderServiceClient.assignResponder(new DispatchContext(incident, location)); }
+        try { if (!addressOnly) registerDispatch(incident,location); }
         catch (RuntimeException e) { log.warn("Incident stored; dispatch not confirmed"); }
         return receipt;
     }
@@ -253,7 +253,20 @@ public class IncidentService {
                 && incidentRepository.confirmPending(incidentId, location.getLocationId(), IncidentStatus.NEW) != 1)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Incident location changed");
         incident.setLocationId(location.getLocationId());
+        registerDispatch(incident,location);
+    }
+
+    private void registerDispatch(Incident incident, LocationDTO location) {
         responderServiceClient.assignResponder(new DispatchContext(incident, location));
+        incidentRepository.synced(incident.getIncidentId(),incident.getLocationId());
+    }
+
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="${ercp.intake-sync-ms:5000}",initialDelay=15000)
+    public void syncDispatch() {
+        for(Incident incident:incidentRepository.pendingDispatch()) {
+            try { registerDispatch(incident,null); }
+            catch(RuntimeException e){ log.warn("Dispatch intake still pending for incident {}",incident.getIncidentId()); }
+        }
     }
 
     private LocationDTO withReportedAddress(LocationDTO location, Incident incident) {

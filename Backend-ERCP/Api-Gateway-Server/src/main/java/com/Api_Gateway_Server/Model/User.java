@@ -25,4 +25,11 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Integer credentialRevision;
+
+    public User(Long id, String username, String password, Role role) {
+        this.id = id; this.username = username; this.password = password; this.role = role;
+    }
+    public int currentRevision() { return credentialRevision == null ? 0 : credentialRevision; }
 }

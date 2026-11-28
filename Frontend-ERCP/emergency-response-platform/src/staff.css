@@ -1,0 +1,31 @@
+.staff-shell{min-height:100vh;background:#f2f5f6;color:#172f38;font-family:Roboto,"Segoe UI",sans-serif}
+.staff-bar,.staff-brand,.staff-nav,.ops-heading,.ops-toolbar,.ops-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.staff-bar{background:#142f3c;color:white;padding:.9rem max(4vw,1rem);border:0}
+.staff-brand{font-weight:650;margin-right:auto}.staff-brand img{background:#fff;border-radius:9px;padding:3px}
+.staff-shell .staff-bar a{color:#e4f6f4}.staff-bar button{background:transparent;color:white;border:1px solid #81969d}
+.staff-content{width:min(94%,83rem);margin:0 auto;padding:1.5rem 0 3rem}
+.staff-nav{border-bottom:1px solid #becdd0;gap:1.5rem;margin-bottom:2rem}.staff-nav a{color:#425961;padding:.7rem .15rem;font-weight:550}
+.staff-nav .selected{color:#006758;box-shadow:inset 0 -3px #007967}
+.ops-heading{justify-content:space-between;margin:0 0 1.35rem}
+.ops-context{display:block;color:#49606a;font-size:.8rem;font-weight:650;letter-spacing:.045em;margin-bottom:.4rem}
+.staff-content h1,.staff-login h1{font:650 clamp(2.1rem,4vw,3.5rem)/1.05 Roboto,"Segoe UI",sans-serif;letter-spacing:-.045em;margin:0 0 .4rem}
+.ops-columns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:1.2rem;align-items:start}
+.ops-surface,.staff-panel,.ops-alerts{background:white;border:1px solid #c8d5d7;border-radius:13px;padding:clamp(1rem,2.2vw,1.7rem)}
+.ops-surface h2,.staff-panel h2{font-size:1.45rem;letter-spacing:-.025em;margin:.3rem 0 1rem}.ops-surface h3{font-size:1.05rem;margin:1.5rem 0 .5rem}
+.ops-surface p{color:#4a626d;margin:.65rem 0}.ops-surface label{display:grid;gap:.3rem;font-size:.86rem;font-weight:600}
+.ops-surface :is(input,select),.staff-login input{width:100%;padding:.65rem .7rem;border:1px solid #98aeb4;border-radius:6px;background:#fff;color:#18343d;min-height:44px}
+.ops-surface button,.ops-heading button,.staff-bar button,.staff-metrics button{font:inherit;font-size:.9rem;min-height:42px;padding:.5rem .85rem;border-radius:6px;border:1px solid #a3b8bd;background:white;color:#173f46}
+.ops-surface button:hover,.ops-heading button:hover{background:#eaf3f2}
+.staff-bar button{color:white;background:transparent}.ops-surface .ops-primary,.ops-heading .ops-primary,.staff-login button[type=submit]{background:#006b60;color:white;border:1px solid #006b60}
+.ops-surface button:disabled{opacity:.55}.ops-surface .ops-danger{color:#9e332d}.ops-toolbar{align-items:end;margin-bottom:.8rem}.ops-toolbar label{flex:1 1 12rem}
+.ops-surface .ops-row{width:100%;display:flex;align-items:center;gap:.8rem;text-align:left;border:0;border-bottom:1px solid #dce5e6;border-radius:0;padding:1rem .25rem}
+.ops-row[aria-pressed=true]{background:#e7f4ef}.ops-row strong,.ops-row small,.ops-entry small{display:block}.ops-row small,.ops-entry small{font-size:.8rem;color:#526972}
+.ops-ref,.ops-avatar{font-size:.85rem;font-weight:650;color:#20555a}.ops-avatar{display:grid;place-items:center;background:#e0efea;border-radius:50%;width:2.3rem;height:2.3rem;flex:none}
+.ops-state{display:inline-block;margin-left:auto;padding:.22rem .48rem;border-radius:4px;background:#e7eeef;color:#244951;font-size:.76rem;font-weight:650}
+.ops-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(5rem,1fr);gap:.8rem}.ops-actions{gap:.55rem;margin-top:.8rem}
+.ops-facts{display:grid;grid-template-columns:minmax(6rem,.9fr) 1.4fr;gap:.65rem;margin:1rem 0}.ops-facts dt{color:#526972}.ops-facts dd{margin:0;overflow-wrap:anywhere}
+.ops-form{display:grid;gap:.85rem;margin-top:1rem}.ops-form button{justify-self:start}.ops-history,.ops-note{margin-top:1rem}.ops-note,.ops-alerts{background:#fff7e3;padding:1rem;border-radius:8px}.ops-alerts{margin-bottom:1rem}
+.ops-entry{padding:.75rem 0;border-bottom:1px solid #d3dfe0;overflow-wrap:anywhere}.ops-entry p{margin:.2rem 0}.ops-link{font-weight:650}
+.staff-login{margin:clamp(1rem,6vh,4rem) auto;max-width:31rem;border-top:4px solid #008373}.staff-login h1{margin:0 0 1.6rem}
+.staff-shell :is(a,button,input,select):focus-visible{outline:3px solid #1675a8;outline-offset:2px}
+@media(max-width:760px){.ops-columns{grid-template-columns:1fr}.staff-content{width:94%}.ops-surface .ops-row{flex-wrap:wrap}.ops-state{margin-left:0}.staff-bar{gap:.65rem}.ops-fields{grid-template-columns:1fr}}

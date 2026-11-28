@@ -20,6 +20,8 @@ export class ResponderFormComponent implements OnInit {
 
   name = '';
   stationLocation = '';
+  qualifiedUntil = '';
+  loginName = '';
   type = ResponderType.PARAMEDIC;
   latitude: number | null = null;
   longitude: number | null = null;
@@ -35,6 +37,8 @@ export class ResponderFormComponent implements OnInit {
   ngOnInit(): void {
     if (this.responder) {
       this.name = this.responder.name;
+      this.loginName = this.responder.loginName || this.responder.name;
+      this.qualifiedUntil = this.responder.qualifiedUntil || '';
       this.stationLocation = this.responder.stationLocation;
       this.type = this.responder.type;
     }
@@ -53,7 +57,7 @@ export class ResponderFormComponent implements OnInit {
 
     const profile: ResponderDTO = {
       responderId: this.responder?.responderId ?? 0,
-      name: this.name,
+      name: this.name.trim(), loginName: this.loginName.trim() || this.name.trim(), qualifiedUntil: this.qualifiedUntil || undefined,
       stationLocation: this.stationLocation,
       status: this.responder?.status ?? ResponderStatus.AVAILABLE,
       type: this.type,

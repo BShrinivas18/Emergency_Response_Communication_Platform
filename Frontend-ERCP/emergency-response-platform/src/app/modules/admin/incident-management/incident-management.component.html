@@ -1,37 +1,15 @@
-<div><h1>Incident management</h1>
-
-
-    <div class="card shadow-sm">
-      <div class="card-body">
-
-        <ul class="nav nav-tabs" id="incidentTabs" role="tablist">
-          <li class="nav-item" role="presentation">
-            <a class="nav-link active" id="all-incidents-tab" data-bs-toggle="tab" href="#all-incidents" role="tab" aria-controls="all-incidents" aria-selected="true">All Incidents</a>
-          </li>
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" id="active-incidents-tab" data-bs-toggle="tab" href="#active-incidents" role="tab" aria-controls="active-incidents" aria-selected="false">Active Incidents</a>
-          </li>
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" id="resolved-incidents-tab" data-bs-toggle="tab" href="#resolved-incidents" role="tab" aria-controls="resolved-incidents" aria-selected="false">Resolved Incidents</a>
-          </li>
-        </ul>
-        <div class="tab-content mt-3" id="incidentTabsContent">
-          <div class="tab-pane fade show active" id="all-incidents" role="tabpanel" aria-labelledby="all-incidents-tab">
-            <app-incident-table (selectIncident)="selectIncident($event)"></app-incident-table>
-          </div>
-          <div class="tab-pane fade" id="active-incidents" role="tabpanel" aria-labelledby="active-incidents-tab">
-            <app-incident-table [status]="'active'" (selectIncident)="selectIncident($event)"></app-incident-table>
-          </div>
-          <div class="tab-pane fade" id="resolved-incidents" role="tabpanel" aria-labelledby="resolved-incidents-tab">
-            <app-incident-table [status]="'resolved'" (selectIncident)="selectIncident($event)"></app-incident-table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-    <app-incident-logs *ngIf="selectedIncident"
-      [incidentId]="selectedIncident"
-      (close)="closeLogs()">
-    </app-incident-logs>
-  </div>
+<header class="ops-heading"><div><span class="ops-context">Dispatch operations</span><h1>Incident board</h1></div><button (click)="refresh()">Refresh board</button></header>
+@if(alerts.length){<details class="ops-alerts"><summary>Dispatch notifications · {{alerts.length}}</summary>@for(a of alerts;track $index){<p>#{{a.incident_id}} · {{label(a.state)}} · {{a.reason}} <small>{{a.occurred_at|date:'shortTime'}}</small></p>}</details>}
+<div class="ops-columns"><section class="ops-surface"><label>Search reports<input [(ngModel)]="filter" placeholder="Reference, type or address"></label>
+@for(r of visible;track r.incidentId){<button class="ops-row" [disabled]="pending" (click)="choose(r)" [attr.aria-pressed]="selected?.incidentId===r.incidentId"><span class="ops-ref">#{{r.incidentId}}</span><span><strong>{{r.incidentLocation?.address || 'Device location'}}</strong><small>{{r.type}} · {{r.timestamp|date:'short'}}</small></span><span class="ops-state">{{label(cases.get(r.incidentId)?.stage || (r.erssHandoff ? 'SIMULATOR' : 'RECEIVED'))}}</span></button>}@empty{<p>No matching incidents.</p>}</section>
+<section class="ops-surface">@if(selected;as r){<span class="ops-context">Incident #{{r.incidentId}}</span><h2>{{r.incidentLocation?.address || 'Device location'}}</h2>
+@if(detail;as d){<p class="ops-state">{{label(d.incident.stage)}}</p>@if(d.incident.duplicateOf){<p>Linked to original report #{{d.incident.duplicateOf}}</p>}
+@if(!d.incident.locationId && !['CANCELLED','CLOSED','RESOLVED'].includes(d.incident.stage)){<label>Verified location<input [(ngModel)]="query" maxlength="255"></label><button [disabled]="pending || query.trim().length<3" (click)="find()">Find matching places</button>@for(p of matches;track p.id){<button (click)="confirm(p)" [disabled]="pending">Confirm {{p.address}}</button>}}
+@if(!['CLOSED','CANCELLED'].includes(d.incident.stage)){<form class="ops-form" (ngSubmit)="apply()"><label>Dispatch action<select name="action" [(ngModel)]="action">
+@if(d.incident.stage==='TRIAGE_PENDING'){<option value="TRIAGE">Complete triage and request resources</option>}@else if(d.incident.stage!=='RESOLVED'){<option value="ADD">Request additional resources</option><option value="RETRY">Retry waiting requests</option>}
+@if(d.incident.stage==='ON_SCENE'){<option value="RESOLVE">Resolve incident</option>}@if(d.incident.stage==='RESOLVED'){<option value="CLOSE">Close incident</option>}@else{<option value="DUPLICATE">Link suspected duplicate</option><option value="CANCEL">Cancel incident</option>}</select></label>
+@if(action==='TRIAGE' || action==='ADD'){<div class="ops-fields"><label>Required capability<select name="type" [(ngModel)]="capability">@for(t of types;track t){<option [value]="t">{{label(t)}}</option>}</select></label><label>Units<input name="count" type="number" min="1" max="10" [(ngModel)]="count"></label></div>@if(action==='TRIAGE'){<label>Priority<select name="priority" [(ngModel)]="priority"><option>STANDARD</option><option>URGENT</option><option>CRITICAL</option></select></label>}}
+@if(action==='DUPLICATE'){<label>Original report number<input name="original" type="number" min="1" [(ngModel)]="originalId"></label>}<label>Reason<input name="reason" [(ngModel)]="reason" maxlength="500" required></label><button class="ops-primary" [disabled]="pending || !reason.trim()">Apply action</button></form>}
+<h3>Resources</h3>@for(s of d.slots;track s.id){<p>{{label(s.capability)}} · {{label(s.state)}} @if(s.responderId){ · Unit #{{s.responderId}} }</p>}@empty{<p>No resources requested.</p>}
+<details><summary>Case history</summary>@for(e of d.events;track $index){<div class="ops-entry"><strong>{{label(e.state)}}</strong><small>{{e.occurred_at|date:'short'}} · {{e.actor}} · {{e.origin}}</small><p>{{e.reason}}</p><small>{{e.correlation_id}}</small></div>}</details>
+}@else{<p>{{r.erssHandoff ? 'Simulator report' : 'Waiting for dispatch intake.'}}</p>}}@else{<h2>Case details</h2><p>Select a report to review its location and resources.</p>}<p role="status">{{message}}</p></section></div>

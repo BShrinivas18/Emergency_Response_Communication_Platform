@@ -1,7 +1,7 @@
-<h1>Operations overview</h1>
+<header class="ops-heading"><div><span class="ops-context">Staff operations</span><h1>Operations overview</h1></div></header>
+@if (overview | async; as data) {
 <div class="staff-metrics">
-<section class="staff-panel"><h2>Active incidents</h2><strong>{{ activeIncidents ?? '—' }}</strong></section>
-<section class="staff-panel"><h2>Available responders</h2><strong>{{ numberOfResponders ?? '—' }}</strong>
-<button type="button" (click)="togglerespondertable()">{{ showrespondertable ? 'Hide' : 'Show' }} responders</button></section></div>
-@if (showrespondertable) { <app-responder-table /> }
-<section class="staff-panel mt-4"><h2>Incident activity</h2><app-incident-log-table /></section>
+  <section class="ops-surface"><h2>Active incidents</h2><strong>{{data.active}}</strong><p>{{data.reviewing}} awaiting triage · {{data.awaiting}} awaiting first acknowledgement</p><a class="ops-link" routerLink="/admin/incident-management">Open incident board →</a></section>
+  <section class="ops-surface"><h2>Available responders</h2><strong>{{data.available}}</strong><p>On duty with no active reservation or assignment.</p><a class="ops-link" routerLink="/admin/responder-management">Open responder directory →</a></section>
+</div>
+} @else {<p role="status">Waiting for current dispatch and responder totals. Refreshing automatically.</p>}

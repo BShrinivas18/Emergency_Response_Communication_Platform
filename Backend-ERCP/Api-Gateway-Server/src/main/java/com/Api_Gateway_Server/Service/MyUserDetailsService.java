@@ -14,9 +14,16 @@ public class MyUserDetailsService implements org.springframework.security.core.u
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private com.Api_Gateway_Server.FeignClient.ResponderFeignClient responders;
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsername(username).orElseThrow(()->new UsernameNotFoundException("User not found"));
+        if (user.getRole() == com.Api_Gateway_Server.Model.Enums.Role.RESPONDER) {
+            var profile = responders.getResponderByUsername(username);
+            if (profile == null || profile.getResponderId() <= 0) throw new UsernameNotFoundException("Inactive responder");
+        }
         return new UserPrincipal(user);
     }
 }

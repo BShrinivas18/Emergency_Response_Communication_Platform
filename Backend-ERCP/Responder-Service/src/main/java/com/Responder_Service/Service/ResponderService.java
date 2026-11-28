@@ -73,7 +73,13 @@ public class ResponderService {
     @Transactional
     public ResponderDTO createResponder(ResponderDTO dto) {
         Responder responder = new Responder();
+        String login = dto.getLoginName() == null ? dto.getName() : dto.getLoginName();
+        if (login == null || login.isBlank() || login.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Login name required");
+        login = login.strip();
+        if (responderRepository.countLogins(login) != 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Login already used");
+        responder.setLoginName(login);
         responder.setName(dto.getName());
+        responder.setQualifiedUntil(dto.getQualifiedUntil());
         responder.setStationLocation(dto.getStationLocation());
         responder.setType(dto.getType());
         responder.setStatus(ResponderStatus.AVAILABLE);
@@ -81,6 +87,7 @@ public class ResponderService {
         if (dto.getLocationId() != null) {
             LocationDTO location = locationServiceClient.getLocationById(dto.getLocationId());
             responder.setLocationId(location.getLocationId());
+            responder.setPositionConfirmedAt(LocalDateTime.now());
         }
         Responder saved = responderRepository.save(responder);
         record(saved.getResponderId(), null, "CREATED", null, saved.getStatus());
@@ -88,25 +95,35 @@ public class ResponderService {
     }
 
     public Optional<ResponderDTO> getResponderById(Integer id) {
-        return responderRepository.findById(id).map(ResponderService::convertToDTO);
+        return responderRepository.findById(id).filter(r -> !Boolean.TRUE.equals(r.getArchived())).map(ResponderService::convertToDTO);
     }
 
     public List<ResponderDTO> getAllResponders() {
-        return responderRepository.findAll().stream().map(ResponderService::convertToDTO).toList();
+        return responderRepository.findAll().stream().filter(r -> !Boolean.TRUE.equals(r.getArchived())).map(ResponderService::convertToDTO).toList();
     }
 
     public List<ResponderDTO> getRespondersByStatus(ResponderStatus status) {
-        return responderRepository.findByStatus(status).stream().map(ResponderService::convertToDTO).toList();
+        return responderRepository.findByStatus(status).stream()
+                .filter(r -> !Boolean.TRUE.equals(r.getArchived()) && (status != ResponderStatus.AVAILABLE || r.getIncidentId() == null)).map(ResponderService::convertToDTO).toList();
     }
 
     public List<ResponderDTO> getRespondersByType(ResponderType type) {
-        return responderRepository.findByType(type).stream().map(ResponderService::convertToDTO).toList();
+        return responderRepository.findByType(type).stream().filter(r -> !Boolean.TRUE.equals(r.getArchived())).map(ResponderService::convertToDTO).toList();
     }
 
     @Transactional
     public ResponderDTO updateResponder(Integer id, ResponderDTO dto) {
         Responder responder = responderRepository.findForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Responder not found"));
+        if (Boolean.TRUE.equals(responder.getArchived())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (responder.getLoginName() == null) responder.setLoginName(responder.getName());
+        if (dto.getLocationId() != null && !java.util.Objects.equals(responder.getLocationId(), dto.getLocationId())) {
+            locationServiceClient.getLocationById(dto.getLocationId());
+            responder.setPositionConfirmedAt(LocalDateTime.now());
+        }
+        if (responder.getIncidentId() != null && dto.getType() != responder.getType())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Release the active assignment first");
+        responder.setQualifiedUntil(dto.getQualifiedUntil());
         if (dto.getStatus() != responder.getStatus()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Responder status changed. Reload the profile before saving.");
         }
@@ -124,7 +141,11 @@ public class ResponderService {
     public ResponderDTO updateStatus(Integer id, ResponderStatus status) {
         Responder responder = responderRepository.findForUpdate(id)
                 .orElseThrow(() -> new IllegalArgumentException("Responder not found"));
+        if (Boolean.TRUE.equals(responder.getArchived())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if (status == null || status == ResponderStatus.ASSIGNED) throw new IllegalArgumentException("Invalid duty transition");
+        if (responder.getIncidentId()!=null && Boolean.TRUE.equals(jdbc.queryForObject(
+                "select exists(select 1 from dispatch_slots where responder_id=? and state in ('OFFERED','ACCEPTED','EN_ROUTE','ON_SCENE'))",Boolean.class,id)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Use the current assignment action");
         ResponderStatus previous = responder.getStatus();
         Integer incidentId = responder.getIncidentId();
         if ((status == ResponderStatus.ON_ROUTE || status == ResponderStatus.ON_SCENE
@@ -224,8 +245,12 @@ public class ResponderService {
         return false;
     }
 
-    private Map<Integer, Double> proximityScores(IncidentDTO incident, List<AssignmentCandidate> candidates) {
+    Map<Integer, Double> proximityScores(IncidentDTO incident, List<AssignmentCandidate> candidates) {
         LocationDTO source = incident.getIncidentLocation();
+        if (spatialEnabled && !validCoordinates(source) && incident.getLocationId()>0) {
+            try { source=locationServiceClient.getLocationById(incident.getLocationId()); }
+            catch(RuntimeException e){ log.warn("Dispatch coordinates unavailable for incident {}",incident.getIncidentId()); }
+        }
         boolean needsSource = !validCoordinates(source);
         if (needsSource && incident.getLocationId() <= 0) return Map.of();
 
@@ -304,7 +329,7 @@ public class ResponderService {
         }
     }
 
-    private static ResponderType getRequiredResponderType(IncidentType incidentType) {
+    static ResponderType getRequiredResponderType(IncidentType incidentType) {
         return switch (incidentType) {
             case MEDICAL_EMERGENCY, TRAFFIC_ACCIDENT -> ResponderType.PARAMEDIC;
             case FIRE -> ResponderType.FIREFIGHTER;
@@ -317,11 +342,38 @@ public class ResponderService {
     private static ResponderDTO convertToDTO(Responder responder) {
         return new ResponderDTO(responder.getResponderId(), responder.getName(), responder.getStationLocation(),
                 responder.getStatus(), responder.getType(), responder.getLastUpdate(), responder.getLocationId(),
-                responder.getIncidentId());
+                responder.getIncidentId(), responder.getLoginName() == null ? responder.getName() : responder.getLoginName(),
+                responder.getPositionConfirmedAt(), responder.getQualifiedUntil());
+    }
+
+    @Transactional
+    public ResponderDTO confirmPosition(int id, Double latitude, Double longitude) {
+        Responder r=responderRepository.findForUpdate(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if(Boolean.TRUE.equals(r.getArchived())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if(latitude!=null || longitude!=null) {
+            LocationDTO point=new LocationDTO(0,latitude,longitude,r.getStationLocation());
+            if(!validCoordinates(point)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid position");
+            r.setLocationId(locationServiceClient.savePoint(point).getLocationId());
+        } else if(r.getLocationId()==null) throw new ResponseStatusException(HttpStatus.CONFLICT,"No current response point");
+        r.setPositionConfirmedAt(LocalDateTime.now());
+        record(id,r.getIncidentId(),"POSITION_CONFIRMED",r.getStatus(),r.getStatus());
+        return convertToDTO(r);
+    }
+
+    @Transactional
+    public void archive(int id) {
+        Responder r = responderRepository.findForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (Boolean.TRUE.equals(r.getArchived())) return;
+        if (r.getIncidentId() != null) throw new ResponseStatusException(HttpStatus.CONFLICT, "Release the active assignment first");
+        if (r.getLoginName() == null) r.setLoginName(r.getName());
+        record(id, null, "ARCHIVED", r.getStatus(), ResponderStatus.OFF_DUTY);
+        r.setArchived(true);
+        r.setStatus(ResponderStatus.OFF_DUTY);
     }
 
     public List<Responder> getResponderByIncidentId(Integer incidentId) {
-        return responderRepository.findByIncidentId(incidentId);
+        return responderRepository.findByIncidentId(incidentId).stream()
+                .filter(r -> r.getStatus() != ResponderStatus.AVAILABLE).toList();
     }
 }
 

@@ -22,6 +22,7 @@ public class ResponderController {
         return responderService.history(id);
     }
 
+    @Autowired private com.Responder_Service.Service.DispatchService dispatch;
     @Autowired
     private ResponderService responderService;
 
@@ -60,6 +61,14 @@ public class ResponderController {
     }
 
 //    @PreAuthorize("hasRole('ADMIN','RESPONDER')")
+    public record Position(Double latitude,Double longitude) {}
+    @PostMapping("/{id}/position")
+    public ResponderDTO position(@PathVariable int id, @RequestBody Position p){return responderService.confirmPosition(id,p.latitude(),p.longitude());}
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void archive(@PathVariable int id) { responderService.archive(id); }
+
     @PutMapping("/{id}")
     public ResponseEntity<ResponderDTO> updateResponder(
             @PathVariable Integer id,
@@ -78,7 +87,7 @@ public class ResponderController {
 
     @PostMapping("/assign-responder")
     public ResponseEntity<Void> assignResponder(@RequestBody IncidentDTO incident) {
-        responderService.assignAppropriateResponder(incident);
+        dispatch.receive(incident);
         return ResponseEntity.ok().build();
     }
 
@@ -87,8 +96,7 @@ public class ResponderController {
     public ResponseEntity<Void> requestResponder(
             @PathVariable Integer id,
             @PathVariable ResponderType type) {
-        return responderService.requestAdditionalResponders(id, type)
-                ? ResponseEntity.ok().build() : ResponseEntity.status(HttpStatus.CONFLICT).build();
+        throw new org.springframework.web.server.ResponseStatusException(HttpStatus.CONFLICT, "Use the dispatch board to request qualified resources");
     }
 
 //    @PreAuthorize("hasRole('ADMIN','RESPONDER')")

@@ -19,6 +19,9 @@ public interface LocationServiceClient {
     @PostMapping("/distances")
     List<Distance> distances(@RequestBody DistanceRequest input);
 
+    @PostMapping
+    LocationDTO savePoint(@RequestBody LocationDTO point);
+
     @GetMapping("/{id}")
     LocationDTO getLocationById(@PathVariable int id);
 

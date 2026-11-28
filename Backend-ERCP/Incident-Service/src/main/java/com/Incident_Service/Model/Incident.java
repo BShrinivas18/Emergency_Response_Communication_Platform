@@ -25,6 +25,7 @@ public class Incident {
     private IncidentStatus status;
     private Integer victimId;
     private String reportedAddress;
+    private Boolean dispatchSynced;
     @Embedded
     private ErssHandoff erssHandoff;
 }

@@ -62,6 +62,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/user/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/responders/{id}/history").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))
+                        .requestMatchers("/responders/dispatch/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/responders/{id}/offers/{slot}").access((auth, context) ->
+                            new org.springframework.security.authorization.AuthorizationDecision(auth.get().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_RESPONDER")) && responderAccess.owns(auth.get(), context.getVariables().get("id"))))
+                        .requestMatchers("/responders/{id}/offers", "/responders/{id}/activity", "/responders/{id}/position").access((auth, context) ->
+                            new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))
+                        .requestMatchers(HttpMethod.DELETE, "/incidents/**").denyAll()
+                        .requestMatchers(HttpMethod.PUT, "/incidents/{id}/status").denyAll()
                         .requestMatchers(HttpMethod.GET, "/incidents/{id}/dispatch-context").denyAll()
                         .requestMatchers(HttpMethod.POST, "/locations/lookup", "/locations/distances").denyAll()
                         .requestMatchers(HttpMethod.GET, "/incidents/**", "/responders/**", "/logs/**", "/locations/**").hasAnyRole("ADMIN", "RESPONDER")

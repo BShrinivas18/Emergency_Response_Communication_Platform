@@ -1,11 +1,10 @@
-<div class="staff-shell"><header class="staff-bar"><div class="staff-brand"><img src="beacon.svg" width="36" height="36" alt="">Emergency Response Platform</div><button type="button" (click)="auth.logout()">Sign out</button></header>
-<main class="staff-content"><h1>Responder dashboard</h1>
-  <app-profile-header #profile (statusChanged)="assignment.refresh(); history.refresh()"></app-profile-header>
-  <button class="btn btn-outline-primary my-3" type="button"
-    [disabled]="profile.statusPending || assignment.loading"
-    (click)="profile.fetchResponderData(); assignment.refresh(); history.refresh()">Refresh dashboard</button>
-  <div class="row g-3">
-    <div class="col-md-6"><app-incident #assignment></app-incident></div>
-    <div class="col-md-6"><app-incident-history #history></app-incident-history></div>
-  </div>
-</main></div>
+<div [class.staff-shell]="!preview">@if(!preview){<header class="staff-bar"><span class="staff-brand"><img src="beacon.svg" alt="" width="34">Emergency Response Platform</span><button (click)="auth.logout()">Sign out</button></header>}
+<main [class.staff-content]="!preview"><header class="ops-heading"><div><span class="ops-context">{{preview ? 'Administrator · read-only view' : 'Field operations'}}</span><h1>Responder dashboard</h1></div>@if(preview){<a routerLink="/admin/responder-management">Back to directory</a>}</header>
+@if(person;as r){<div class="ops-columns"><section class="ops-surface"><span class="ops-context">Current assignment</span>
+@for(s of slots;track s.id){<h2>Incident #{{s.incidentId}}</h2><p>{{address}}</p><p class="ops-state">{{label(s.state)}}</p><p>{{label(s.capability)}} @if(s.expiresAt){ · Reply by {{s.expiresAt|date:'mediumTime'}} }</p>
+@if(!preview){@if(s.state==='OFFERED'){<button class="ops-primary" [disabled]="pending" (click)="respond(s,'ACCEPT')">Accept assignment</button><label>Reason for declining<input [(ngModel)]="reason" maxlength="500"></label><button [disabled]="pending || !reason.trim()" (click)="respond(s,'DECLINE')">Decline offer</button>}
+@if(s.state==='ACCEPTED'){<button class="ops-primary" [disabled]="pending" (click)="respond(s,'EN_ROUTE')">Mark en route</button>}@if(s.state==='EN_ROUTE'){<button class="ops-primary" [disabled]="pending" (click)="respond(s,'ON_SCENE')">Mark on scene</button>}}}
+@empty{<h2>{{r.incidentId ? 'Incident #'+r.incidentId : 'No current offer'}}</h2><p>{{r.incidentId ? address : 'Incoming assignment requests appear here.'}}</p>}</section>
+<aside class="ops-surface"><span class="ops-context">Unit profile</span><h2>{{r.name}}</h2><dl class="ops-facts"><dt>Qualification</dt><dd>{{label(r.type)}}</dd><dt>Valid through</dt><dd>{{r.qualifiedUntil || 'Needs verification'}}</dd><dt>Station</dt><dd>{{r.stationLocation}}</dd><dt>Duty</dt><dd>{{r.incidentId && r.status==='AVAILABLE' ? 'Reserved' : label(r.status)}}</dd><dt>Position confirmed</dt><dd>{{r.positionConfirmedAt ? (r.positionConfirmedAt|date:'short') : 'Pending confirmation'}}</dd></dl>
+@if(!preview){<div class="ops-actions"><button [disabled]="pending" (click)="position(true)">Update from device</button><button [disabled]="pending || !r.locationId" (click)="position(false)">Confirm current response point</button><button [disabled]="pending || !!r.incidentId" (click)="duty()">{{r.status==='AVAILABLE'?'Go off duty':'Go available'}}</button></div>}</aside></div>
+<section class="ops-surface ops-history"><h2>Assignment history</h2>@for(e of history;track $index){<div class="ops-entry"><strong>{{label(e.state)}}</strong><small>Incident #{{e.incident_id}} · {{e.occurred_at|date:'short'}} · {{e.actor}}</small><p>{{e.reason}}</p></div>}@empty{<p>No recorded assignment activity.</p>}</section>}<p role="status">{{message}}</p></main></div>

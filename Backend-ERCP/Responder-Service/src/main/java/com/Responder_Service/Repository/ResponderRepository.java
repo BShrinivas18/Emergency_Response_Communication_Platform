@@ -18,7 +18,10 @@ public interface ResponderRepository extends JpaRepository<Responder,Integer> {
     public List<Responder> findByStatus(ResponderStatus status);
     public List<Responder> findByType(ResponderType type);
     public List<Responder> findByIncidentId(Integer incidentId);
-    public Responder findByName(String name);
+    @Query("select r from Responder r where coalesce(r.loginName,r.name)=:name and coalesce(r.archived,false)=false")
+    Responder findByName(String name);
+    @Query("select count(r) from Responder r where coalesce(r.loginName,r.name)=:name")
+    long countLogins(String name);
 
     interface AssignmentCandidate {
         int getResponderId();

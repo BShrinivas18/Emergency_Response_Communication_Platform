@@ -22,6 +22,19 @@ public class UserService implements UserCrudService {
 
         return userRepository.save(user);
     }
+    @org.springframework.transaction.annotation.Transactional
+    public String resetResponderPassword(String username) {
+        var user = userRepository.findByUsername(username).orElseThrow(() ->
+                new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        if (user.getRole() != com.Api_Gateway_Server.Model.Enums.Role.RESPONDER)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        byte[] bytes = new byte[24];
+        new java.security.SecureRandom().nextBytes(bytes);
+        String password = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        userRepository.rotatePassword(user.getId(), passwordEncoder.encode(password));
+        return password;
+    }
+
     public User findByUsername(String username){
         return userRepository.findByUsername(username).orElse(null);
     }

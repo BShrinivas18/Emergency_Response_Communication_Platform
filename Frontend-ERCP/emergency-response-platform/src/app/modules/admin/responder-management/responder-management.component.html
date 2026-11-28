@@ -1,69 +1,10 @@
-<div class="container my-10 px-4">
-  <!-- Header Row -->
-  <div class="d-flex justify-content-between align-items-center flex-wrap mb-6 gap-2">
-    <!-- <h2 class="fw-bold mb-0 text-primary">Responder Management</h2> -->
-    <button mat-raised-button color="primary" (click)="openCreateResponderForm()">
-      <mat-icon class="me-2">add</mat-icon>
-      Create Responder
-    </button>
-    <button mat-stroked-button type="button" (click)="showAccountForm = true" [disabled]="showAccountForm">
-      Create responder sign-in
-    </button>
-  </div>
-
-  @if (showAccountForm) {
-    <form #accountForm="ngForm" class="card p-3 my-3" (ngSubmit)="provisionResponder()">
-      <h2 class="h5">Responder sign-in</h2>
-      <p class="form-text">Use the exact name on an existing responder profile as the username.</p>
-      <label class="form-label" for="responder-account-name">Responder name</label>
-      <input class="form-control mb-3" id="responder-account-name" name="accountName" [(ngModel)]="accountName" autocomplete="off" required>
-      <label class="form-label" for="responder-account-password">Initial password (at least 12 characters)</label>
-      <input class="form-control mb-3" id="responder-account-password" name="accountPassword" [(ngModel)]="accountPassword"
-        type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
-      @if (accountError) { <p class="alert alert-danger" role="alert">{{ accountError }}</p> }
-      <div class="d-flex gap-2">
-        <button mat-flat-button type="submit" [disabled]="accountPending || accountForm.invalid">Create sign-in</button>
-        <button mat-button type="button" [disabled]="accountPending" (click)="showAccountForm = false; accountPassword = ''; accountError = ''">Cancel</button>
-      </div>
-    </form>
-  }
-  @if (accountCreated) {
-    <p class="alert alert-success mt-3" role="status">Sign-in created for {{ accountCreated }}.</p>
-  }
-
-  <!-- Responder Type Cards Section -->
-  <section *ngIf="!selectedResponderType" class="fade-in">
-    <!-- <h4 class="mb-4">Select a Responder Type</h4> -->
-    <app-responder-type-cards
-      (selectType)="onSelectResponderType($event)"
-      class="mb-6">
-    </app-responder-type-cards>
-  </section>
-
-  <!-- Responder Table Section -->
-  <section *ngIf="selectedResponderType" class="fade-in">
-    <div class="d-flex align-items-center mb-4">
-      <!-- <h4 class="mb-0 ms-4 text-capitalize">{{ selectedResponderType }} Responders</h4> -->
-    </div>
-
-    <mat-card class="p-4 shadow-lg rounded-4 border">
-      <button mat-stroked-button color="accent" (click)="selectedResponderType = null">
-        <mat-icon class="me-2">arrow_back</mat-icon>
-        Back
-      </button>
-      <app-responder-table
-        [responderType]="selectedResponderType"
-        (selectResponder)="onSelectResponder($event)">
-        
-      </app-responder-table>
-    </mat-card>
-  </section>
-
-  <!-- Responder Details Modal Section -->
-  <section *ngIf="selectedResponderId" class="fade-in mt-6">
-    <app-responder-details
-      [responderId]="selectedResponderId"
-      (close)="closeDetails()">
-    </app-responder-details>
-  </section>
-</div>
+<header class="ops-heading"><div><span class="ops-context">Staff operations</span><h1>Responder directory</h1></div><button class="ops-primary" (click)="edit()">Add responder</button></header>
+<div class="ops-columns"><section class="ops-surface"><div class="ops-toolbar"><label>Find a responder<input [(ngModel)]="query" placeholder="Name, station or capability"></label><button (click)="refresh()">Refresh</button></div>
+@for (r of filtered; track r.responderId) {
+<button class="ops-row" (click)="select(r)" [disabled]="busy" [attr.aria-pressed]="selected?.responderId===r.responderId"><span class="ops-avatar">{{r.name.slice(0,1)}}</span><span><strong>{{r.name}}</strong><small>{{r.stationLocation}} · {{r.type.replaceAll('_',' ').toLowerCase()}}</small></span><span class="ops-state">{{r.status === 'AVAILABLE' && r.incidentId ? 'RESERVED' : r.status.replaceAll('_',' ')}}</span></button>
+} @empty {<p>No matching responders.</p>}</section>
+<aside class="ops-surface">@if(selected; as r){<span class="ops-context">Responder profile</span><h2>{{r.name}}</h2><dl class="ops-facts"><dt>Station</dt><dd>{{r.stationLocation}}</dd><dt>Login</dt><dd>{{r.loginName || r.name}}</dd><dt>Qualification</dt><dd>{{r.type.replaceAll('_',' ')}}</dd><dt>Current incident</dt><dd>{{r.incidentId || 'None'}}</dd></dl>
+<a class="ops-link" [routerLink]="['/admin/responders',r.responderId,'dashboard']">View responder dashboard →</a><div class="ops-actions"><button (click)="edit(r)">Edit profile</button><button [disabled]="busy" (click)="account('create')">Create sign-in</button><button [disabled]="busy" (click)="account('reset')">Reset password</button><button class="ops-danger" (click)="confirmDelete=true">Archive responder</button></div>
+@if(credential; as c){<section class="ops-note"><strong>Sign-in details</strong><p>Copy and share privately. This password is displayed once.</p><code>{{c.username}}</code><br><code>{{c.password}}</code><br><button (click)="credential=undefined">Hide credentials</button></section>}
+@if(confirmDelete){<p>Archive {{r.name}} and disable their sign-in?</p><button [disabled]="busy" (click)="archive()">Confirm archive</button> <button (click)="confirmDelete=false">Keep responder</button>}
+} @else {<h2>Responder profile</h2><p>Select a responder to manage their profile, access or dashboard.</p>}</aside></div><p role="status">{{message}}</p>

@@ -24,6 +24,8 @@ public class UserPrincipal implements UserDetails {
                 : Collections.singleton(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
     }
 
+    public int credentialRevision() { return user.currentRevision(); }
+
     @Override
     public String getPassword() {
         return user.getPassword();

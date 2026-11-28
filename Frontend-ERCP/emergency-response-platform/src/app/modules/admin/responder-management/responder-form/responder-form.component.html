@@ -4,6 +4,8 @@
   </div>
   <div class="card-body">
     <form #form="ngForm" (ngSubmit)="handleSubmit()">
+      <label class="form-label">Login name<input class="form-control" name="loginName" [(ngModel)]="loginName" [readonly]="!!responder" placeholder="Defaults to responder name"></label>
+      <label class="form-label">Qualification valid through<input class="form-control" type="date" name="qualifiedUntil" [(ngModel)]="qualifiedUntil"></label>
       <!-- Name -->
        <div class="mb-3">
         <label for="name" class="form-label">Name</label>

@@ -21,9 +21,15 @@ public class ResponderEvent {
     @Column(updatable = false) private String previousStatus;
     @Column(updatable = false) private String newStatus;
     @Column(nullable = false, updatable = false) private Instant occurredAt;
+    private String origin;
+    private String reason;
+    private java.util.UUID correlationId;
     public ResponderEvent(Integer responderId, Integer incidentId, String eventType, String previousStatus, String newStatus, String actor) {
         this.responderId = responderId; this.incidentId = incidentId; this.eventType = eventType;
         this.previousStatus = previousStatus; this.newStatus = newStatus; this.occurredAt = Instant.now();
         this.actor = actor;
+        this.origin = "RESPONDER_SERVICE";
+        this.reason = eventType;
+        this.correlationId = java.util.UUID.randomUUID();
     }
 }

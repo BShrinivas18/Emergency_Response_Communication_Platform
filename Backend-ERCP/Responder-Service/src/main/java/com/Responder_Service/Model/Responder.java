@@ -23,6 +23,11 @@ public class Responder {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int responderId;
     private String name;
+    @Column(unique = true)
+    private String loginName;
+    private Boolean archived;
+    private LocalDateTime positionConfirmedAt;
+    private java.time.LocalDate qualifiedUntil;
     private String stationLocation;
     private ResponderStatus status;
     private ResponderType type;

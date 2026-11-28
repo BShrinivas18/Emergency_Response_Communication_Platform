@@ -42,19 +42,19 @@ class SecurityBoundaryTest {
     @Test void existingAdminLoginUsesStoredRole() throws Exception {
         User account = new User(1L,"staff",new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("test-password"),Role.ADMIN);
         when(details.loadUserByUsername("staff")).thenReturn(new UserPrincipal(account));
-        when(users.findByUsername("staff")).thenReturn(account); when(jwt.generateToken("staff",Role.ADMIN)).thenReturn("test-token");
+        when(users.findByUsername("staff")).thenReturn(account); when(jwt.generateToken("staff",Role.ADMIN,0)).thenReturn("test-token");
         mvc.perform(post("/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andExpect(jsonPath("$.userId").value(1)).andExpect(jsonPath("$.jwtToken").value("test-token"));
     }
     @Test void existingResponderLoginIgnoresRequestedAdminRole() throws Exception {
         User account = new User(1L,"staff",new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("test-password"),Role.RESPONDER);
         when(details.loadUserByUsername("staff")).thenReturn(new UserPrincipal(account));
-        when(users.findByUsername("staff")).thenReturn(account); when(jwt.generateToken("staff",Role.RESPONDER)).thenReturn("test-token");
+        when(users.findByUsername("staff")).thenReturn(account); when(jwt.generateToken("staff",Role.RESPONDER,0)).thenReturn("test-token");
         ResponderDto responder = new ResponderDto(); responder.setResponderId(7);
         when(responders.getResponderByUsername("staff")).thenReturn(responder);
         mvc.perform(post("/login").contentType("application/json").content(body))
             .andExpect(status().isOk()).andExpect(jsonPath("$.responderId").value(7));
-        verify(jwt,never()).generateToken("staff",Role.ADMIN);
+        verify(jwt,never()).generateToken("staff",Role.ADMIN,0);
     }
     @Test void anonymousCannotProvisionStaff() throws Exception {
         mvc.perform(post("/register").contentType("application/json").content(body)).andExpect(status().isUnauthorized());

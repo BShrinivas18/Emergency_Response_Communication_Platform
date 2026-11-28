@@ -16,7 +16,10 @@ public class JwtService {
         catch (RuntimeException e) { throw new IllegalArgumentException("JWT_SECRET must encode at least 32 random bytes in base64"); }
     }
     public String generateToken(String username, Role role) {
-        return Jwts.builder().setSubject(username).claim("role", role.name())
+        return generateToken(username, role, 0);
+    }
+    public String generateToken(String username, Role role, int revision) {
+        return Jwts.builder().claim("revision", revision).setSubject(username).claim("role", role.name())
             .setIssuedAt(new Date()).setExpiration(new Date(System.currentTimeMillis() + 3600000))
             .signWith(key, SignatureAlgorithm.HS256).compact();
     }
@@ -26,6 +29,9 @@ public class JwtService {
     public String extractUserName(String token) { return claims(token).getSubject(); }
     public boolean validateToken(String token, UserDetails user) {
         Claims c = claims(token);
+        Integer revision = c.get("revision", Integer.class);
+        if (user instanceof com.Api_Gateway_Server.Model.UserPrincipal principal
+                && principal.credentialRevision() != (revision == null ? 0 : revision)) return false;
         return user.getUsername().equals(c.getSubject()) && c.getExpiration() != null && c.getExpiration().after(new Date());
     }
 }

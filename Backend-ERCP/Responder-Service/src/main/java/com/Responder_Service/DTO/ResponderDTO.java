@@ -20,4 +20,7 @@ public class ResponderDTO {
     private LocalDateTime lastUpdate;
     private Integer locationId;
     private Integer incidentId;
+    private String loginName;
+    private LocalDateTime positionConfirmedAt;
+    private java.time.LocalDate qualifiedUntil;
 }

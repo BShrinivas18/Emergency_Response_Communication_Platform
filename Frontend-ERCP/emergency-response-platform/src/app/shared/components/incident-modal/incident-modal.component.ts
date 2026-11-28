@@ -36,6 +36,8 @@ export class IncidentReportModalComponent {
     this.incidentForm = this.createForm();
   }
 
+  ngOnInit(): void { void this.fillLocation(); }
+
   point?: {latitude: number; longitude: number};
   matches: AddressCandidate[] = [];
   searching = false;

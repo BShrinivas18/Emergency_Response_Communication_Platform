@@ -56,6 +56,16 @@ public class UserController {
 
     }
 
+    @PostMapping("/staff/responder-password")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<java.util.Map<String,String>> reset(@RequestBody java.util.Map<String,String> input) {
+        String username = input.get("username");
+        if (username == null || username.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        requireResponderProfile(username);
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(java.util.Map.of("username", username, "password", userService.resetResponderPassword(username)));
+    }
+
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody User user) {
         // Authenticate the user using AuthenticationManager
@@ -69,7 +79,7 @@ public class UserController {
             if (dbuser == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new LoginResponse("Invalid response", null, null));
             }
-            String token = jwtService.generateToken(user.getUsername(), dbuser.getRole());
+            String token = jwtService.generateToken(user.getUsername(), dbuser.getRole(), dbuser.currentRevision());
             if (dbuser.getRole() == Role.ADMIN) {
                 LoginResponse loginResponse = new LoginResponse(token, dbuser.getId(), null);
                 return ResponseEntity.ok(loginResponse);

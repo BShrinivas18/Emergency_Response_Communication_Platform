@@ -1,101 +1,62 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCardModule } from '@angular/material/card';
-import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ResponderType } from '../../../core/services/responder.service';
-import { ResponderTypeCardsComponent } from './responder-type-card/responder-type-card.component';
-import { ResponderTableComponent } from './responder-table/responder-table.component';
-import { ResponderDetailsComponent } from './responder-details/responder-details.component';
-import { ResponderFormComponent } from './responder-form/responder-form.component';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize, timeout } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { API_ORIGIN } from '../../../core/api.config';
 import { AuthService } from '../../../core/services/auth.service';
+import { ResponderDTO } from '../../../core/services/responder.service';
+import { ResponderFormComponent } from './responder-form/responder-form.component';
 
-@Component({
-  standalone: true,
-  selector: 'app-responder-management',
-  imports: [
-    MatIconModule,
-    ResponderTypeCardsComponent,
-    ResponderTableComponent,
-    ResponderDetailsComponent,
-    MatCardModule,
-    CommonModule,
-    MatButtonModule,
-    MatDialogModule,
-    FormsModule
+@Component({selector:'app-responder-management', imports:[FormsModule, RouterLink],
+  templateUrl:'./responder-management.component.html', changeDetection:ChangeDetectionStrategy.Eager})
+export class ResponderManagementComponent implements OnInit {
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
+  private dialog = inject(MatDialog);
+  crew: ResponderDTO[] = [];
+  query = '';
+  message = '';
+  busy = false;
+  selected?: ResponderDTO;
+  confirmDelete = false;
+  credential?: {username:string; password:string};
 
-  ],
-  templateUrl: './responder-management.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./responder-management.component.css']
-})
-export class ResponderManagementComponent {
-  selectedResponderId: number | null = null;
-  selectedResponderType: ResponderType | null = null;
-
-  showAccountForm = false;
-  accountName = '';
-  accountPassword = '';
-  accountPending = false;
-  accountError = '';
-  accountCreated = '';
-
-  constructor(private dialog: MatDialog, private auth: AuthService) {}
-
-  provisionResponder(): void {
-    const name = this.accountName.trim();
-    if (this.accountPending || !name || this.accountPassword.length < 12) return;
-
-    this.accountPending = true;
-    this.accountError = '';
-    this.accountCreated = '';
-    this.auth.provisionResponder(name, this.accountPassword)
-      .pipe(timeout(15000), finalize(() => this.accountPending = false))
-      .subscribe({
-        next: account => {
-          this.accountPassword = '';
-          this.accountName = '';
-          this.accountCreated = account.username;
-          this.showAccountForm = false;
-        },
-        error: error => {
-          switch (error.status) {
-            case 409: this.accountError = 'This sign-in already exists.'; break;
-            case 422: this.accountError = 'Create a responder profile with that exact name first.'; break;
-            case 400: this.accountError = 'Use a valid username and a password of at least 12 characters and at most 72 bytes.'; break;
-            default: this.accountError = 'Could not confirm account creation. Check whether it exists before retrying.';
-          }
-        }
-      });
+  ngOnInit() { void this.refresh(); }
+  get filtered() { const q=this.query.trim().toLowerCase(); return this.crew.filter(r =>
+    [r.name,r.stationLocation,r.type,r.loginName].join(' ').toLowerCase().includes(q)); }
+  async refresh() {
+    try { this.crew=await firstValueFrom(this.http.get<ResponderDTO[]>(API_ORIGIN+'/responders')); }
+    catch { this.message='The responder directory could not be loaded.'; }
   }
-
-  onSelectResponderType(type: ResponderType) {
-    this.selectedResponderType = type;
+  select(r:ResponderDTO) { this.selected=r; this.credential=undefined; this.confirmDelete=false; this.message=''; }
+  edit(r?:ResponderDTO) {
+    const ref=this.dialog.open(ResponderFormComponent,{width:'520px',maxWidth:'95vw'});
+    ref.componentInstance.responder=r;
+    ref.afterClosed().subscribe(async saved=>{ if(saved){await this.refresh(); this.select(saved);} });
   }
-
-  onSelectResponder(id: number) {
-    this.selectedResponderId = id;
-  }
-
-  closeDetails() {
-    this.selectedResponderId = null;
-  }
-
-  openCreateResponderForm() {
-    const dialogRef = this.dialog.open(ResponderFormComponent, {
-      width: '500px',
-      height: 'auto',
-      panelClass: 'custom-dialog'
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        // Handle the created responder if needed
-
+  async account(action:'create'|'reset') {
+    if(!this.selected || this.busy) return;
+    const username=this.selected.loginName || this.selected.name;
+    this.busy=true; this.credential=undefined; this.message='';
+    try {
+      if(action==='create') {
+        const password=Array.from(crypto.getRandomValues(new Uint8Array(18)),n=>n.toString(16).padStart(2,'0')).join('');
+        await firstValueFrom(this.auth.provisionResponder(username,password));
+        this.credential={username,password};
+      } else {
+        this.credential=await firstValueFrom(this.http.post<{username:string;password:string}>(API_ORIGIN+'/staff/responder-password',{username}));
       }
-    });
+    } catch(e:any) { this.message=e.status===409?'This login already exists. Use Reset password.':e.status===404?'Create a sign-in for this responder first.':'Account change could not be confirmed.'; }
+    finally { this.busy=false; }
+  }
+  async archive() {
+    if(!this.selected || this.busy) return;
+    this.busy=true;
+    try { await firstValueFrom(this.http.delete(API_ORIGIN+'/responders/'+this.selected.responderId));
+      this.selected=undefined; this.credential=undefined; this.message='Responder archived.'; await this.refresh();
+    } catch(e:any) { this.message=e.status===409?'Finish or release this assignment before archiving.':'Archive could not be confirmed.'; }
+    finally { this.busy=false; this.confirmDelete=false; }
   }
 }
