@@ -63,6 +63,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/responders/{id}/history").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))
                         .requestMatchers("/responders/dispatch/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/incidents/board").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST,"/responders/{id}/offers/{slot}").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(auth.get().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_RESPONDER")) && responderAccess.owns(auth.get(), context.getVariables().get("id"))))
                         .requestMatchers("/responders/{id}/offers", "/responders/{id}/activity", "/responders/{id}/position").access((auth, context) ->

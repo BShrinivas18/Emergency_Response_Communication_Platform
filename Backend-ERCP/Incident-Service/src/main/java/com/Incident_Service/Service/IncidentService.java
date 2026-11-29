@@ -161,6 +161,17 @@ public class IncidentService {
                 .collect(Collectors.toList());
     }
 
+    public record BoardReport(int incidentId, IncidentType type, LocalDateTime timestamp,
+                             String address, boolean simulator) {}
+
+    public List<BoardReport> boardReports() {
+        // The polling board uses intake data. Personal details and live assignments are separate reads.
+        return incidentRepository.findAll().stream()
+                .map(i -> new BoardReport(i.getIncidentId(), i.getType(), i.getTimestamp(),
+                        i.getReportedAddress(), i.getErssHandoff() != null))
+                .toList();
+    }
+
     public Optional<IncidentDTO> getIncidentById(Integer id) {
 
         return incidentRepository.findById(id).map(this::convertToDTO);

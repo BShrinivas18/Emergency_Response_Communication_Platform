@@ -66,6 +66,7 @@ class ResponderHistoryTest {
     }
     @Test void creationCannotOverwriteOrForgeAssignmentAndIsAudited() {
         ResponderDTO dto = new ResponderDTO(); dto.setName("training-engine"); dto.setResponderId(99); dto.setIncidentId(42); dto.setStatus(ResponderStatus.ASSIGNED);
+        dto.setType(ResponderType.FIREFIGHTER); dto.setStationLocation("Training station");
         when(repository.save(any())).thenAnswer(call -> { Responder r = call.getArgument(0); assertEquals(0,r.getResponderId()); r.setResponderId(1); return r; });
         var result = service.createResponder(dto);
         assertEquals(ResponderStatus.AVAILABLE,result.getStatus()); assertNull(result.getIncidentId());

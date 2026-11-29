@@ -72,6 +72,7 @@ public class ResponderService {
 
     @Transactional
     public ResponderDTO createResponder(ResponderDTO dto) {
+        validateProfile(dto);
         Responder responder = new Responder();
         String login = dto.getLoginName() == null ? dto.getName() : dto.getLoginName();
         if (login == null || login.isBlank() || login.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Login name required");
@@ -113,6 +114,7 @@ public class ResponderService {
 
     @Transactional
     public ResponderDTO updateResponder(Integer id, ResponderDTO dto) {
+        validateProfile(dto);
         Responder responder = responderRepository.findForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Responder not found"));
         if (Boolean.TRUE.equals(responder.getArchived())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -369,6 +371,14 @@ public class ResponderService {
         record(id, null, "ARCHIVED", r.getStatus(), ResponderStatus.OFF_DUTY);
         r.setArchived(true);
         r.setStatus(ResponderStatus.OFF_DUTY);
+    }
+
+    private static void validateProfile(ResponderDTO profile) {
+        if (profile.getName() == null || profile.getName().isBlank() || profile.getName().length() > 255
+                || profile.getType() == null || profile.getStationLocation() == null
+                || profile.getStationLocation().isBlank() || profile.getStationLocation().length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a responder name, station and capability");
+        }
     }
 
     public List<Responder> getResponderByIncidentId(Integer incidentId) {

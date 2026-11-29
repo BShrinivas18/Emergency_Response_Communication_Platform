@@ -6,6 +6,13 @@ import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { User } from '../../shared/models/user.model';  
 import { Incident } from '../../shared/models/incident.model';
+export interface BoardReport {
+  incidentId: number;
+  type: string;
+  timestamp: string;
+  address?: string;
+  simulator: boolean;
+}
 @Injectable({
   providedIn: 'root'
 })
@@ -13,6 +20,10 @@ export class IncidentManagementService {
   private baseUrl = `${API_ORIGIN}`;
 
   constructor(private http: HttpClient) {}
+
+  boardReports(): Observable<BoardReport[]> {
+    return this.http.get<BoardReport[]>(this.baseUrl + '/incidents/board');
+  }
 
   confirmPlace(incidentId: number, placeId: number): Observable<void> {
     return this.http.put<void>(this.baseUrl + '/incidents/' + incidentId + '/verified-place/' + placeId, {});

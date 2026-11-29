@@ -56,6 +56,11 @@ public class IncidentController {
         return incidentService.getAllIncidents();
     }
 
+    @GetMapping("/board")
+    public List<IncidentService.BoardReport> boardReports() {
+        return incidentService.boardReports();
+    }
+
 //    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<IncidentDTO> getIncidentById(@PathVariable Integer id) {
