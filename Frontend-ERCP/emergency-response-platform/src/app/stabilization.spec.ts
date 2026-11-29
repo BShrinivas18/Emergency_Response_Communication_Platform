@@ -223,10 +223,12 @@ describe('Stabilization: credentials', () => {
 
 describe('Stabilization: responder history', () => {
   it('admin profile editing preserves an existing assignment status', () => {
-    const existing = {responderId:7,status:'ASSIGNED',incidentId:42,name:'staff'} as any;
+    const existing = {responderId:7,status:'ASSIGNED',incidentId:42,name:'staff',stationLocation:'Training station'} as any;
     const service = {updateResponder:jasmine.createSpy().and.returnValue(of(existing))};
-    const component = new ResponderFormComponent({close:()=>{}} as any,service as any);
-    component.responder=existing; component.ngOnInit(); component.handleSubmit();
+    const component = new ResponderFormComponent({close:()=>{}} as any,service as any,existing);
+    component.form.controls.name.setValue('Renamed engine');
+    component.handleSubmit();
+    expect(service.updateResponder.calls.mostRecent().args[1].name).toBe('Renamed engine');
     expect(service.updateResponder.calls.mostRecent().args[1].status).toBe('ASSIGNED');
   });
   it('saves a response point before creating the responder and accepts zero coordinates', () => {
@@ -237,14 +239,13 @@ describe('Stabilization: responder history', () => {
       createResponder: jasmine.createSpy().and.returnValue(of(created))
     };
     const dialog = {close: jasmine.createSpy()};
-    const component = new ResponderFormComponent(dialog as any, service as any);
-    component.stationLocation = 'Training station';
-    component.latitude = 0;
+    const component = new ResponderFormComponent(dialog as any, service as any, null);
+    component.form.patchValue({name:'Engine', stationLocation:'Training station', latitude:0});
     component.handleSubmit();
     expect(component.error).toContain('Enter both');
     expect(service.saveResponsePoint).not.toHaveBeenCalled();
 
-    component.longitude = 77;
+    component.form.controls.longitude.setValue(77);
     component.handleSubmit();
     expect(service.saveResponsePoint).toHaveBeenCalledOnceWith(0, 77, 'Training station');
     expect(service.createResponder).not.toHaveBeenCalled();

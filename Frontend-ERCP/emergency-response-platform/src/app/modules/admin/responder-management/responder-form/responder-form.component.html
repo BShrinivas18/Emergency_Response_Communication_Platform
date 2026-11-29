@@ -1,93 +1,24 @@
-<div class="card shadow-sm">
-  <div class="card-header">
-    <h5 class="card-title mb-0">{{ responder ? 'Update Responder' : 'Create Responder' }}</h5>
-  </div>
-  <div class="card-body">
-    <form #form="ngForm" (ngSubmit)="handleSubmit()">
-      <label class="form-label">Login name<input class="form-control" name="loginName" [(ngModel)]="loginName" [readonly]="!!responder" placeholder="Defaults to responder name"></label>
-      <label class="form-label">Qualification valid through<input class="form-control" type="date" name="qualifiedUntil" [(ngModel)]="qualifiedUntil"></label>
-      <!-- Name -->
-       <div class="mb-3">
-        <label for="name" class="form-label">Name</label>
-        <input 
-          type="text" 
-          class="form-control" 
-          id="name" 
-          [(ngModel)]="name" 
-          name="name" 
-          required 
-        />
+<section class="ops-surface">
+  <h2>{{ responder ? 'Edit responder' : 'Add responder' }}</h2>
+  <form class="ops-form" [formGroup]="form" (ngSubmit)="handleSubmit()">
+    <label>Display name<input id="name" formControlName="name" name="name" maxlength="255" required></label>
+    <label>Login name<input name="loginName" formControlName="loginName" maxlength="100" [readOnly]="!!responder" placeholder="Defaults to display name"></label>
+    <label>Station<input id="stationLocation" name="stationLocation" formControlName="stationLocation" maxlength="255" required></label>
+    <div class="ops-fields">
+      <label>Capability<select id="type" name="type" formControlName="type">
+        @for(t of types;track t){<option [value]="t">{{t.replaceAll('_',' ').toLowerCase()}}</option>}
+      </select></label>
+      <label>Qualification valid through<input type="date" name="qualifiedUntil" formControlName="qualifiedUntil"></label>
+    </div>
+    <fieldset><legend>Response point</legend>
+      <div class="ops-fields">
+        <label>Latitude<input id="station-latitude" type="number" formControlName="latitude" step="any"></label>
+        <label>Longitude<input id="station-longitude" type="number" formControlName="longitude" step="any"></label>
       </div>
-
-
-      <div class="mb-3">
-        <label for="stationLocation" class="form-label">Station Location</label>
-        <input 
-          type="text" 
-          class="form-control" 
-          id="stationLocation" 
-          [(ngModel)]="stationLocation" 
-          name="stationLocation" 
-          required 
-        />
-      </div>
-
-      <fieldset class="mb-3">
-        <legend class="form-label fs-6">Response point coordinates (optional)</legend>
-        <div class="row g-2">
-          <div class="col">
-            <label for="station-latitude" class="form-label">Latitude</label>
-            <input id="station-latitude" name="latitude" [(ngModel)]="latitude" type="number"
-              min="-90" max="90" step="any" class="form-control">
-          </div>
-          <div class="col">
-            <label for="station-longitude" class="form-label">Longitude</label>
-            <input id="station-longitude" name="longitude" [(ngModel)]="longitude" type="number"
-              min="-180" max="180" step="any" class="form-control">
-          </div>
-        </div>
-        <p class="form-text mb-0">
-          {{ responder?.locationId ? 'Leave both fields blank to keep the saved response point.'
-            : 'Add station coordinates so dispatch can compare its distance to the incident.' }}
-        </p>
-      </fieldset>
-      
-
-      <div class="mb-3">
-        <label for="type" class="form-label">Responder Type</label>
-        <select 
-          class="form-select" 
-          id="type" 
-          [(ngModel)]="type" 
-          name="type" 
-          required
-        >
-          <option *ngFor="let t of RESPONDER_TYPES" [value]="t">{{ t }}</option>
-        </select>
-      </div>
-
-
-      @if (error) {
-        <p class="alert alert-warning" role="alert">{{ error }}</p>
-      }
-      <div class="d-flex justify-content-end">
-        <button 
-          type="button" 
-          class="btn btn-secondary me-2" 
-          (click)="cancel()"
-          [disabled]="saving"
-        >
-          Cancel
-        </button>
-        <button 
-          type="submit" 
-          class="btn btn-primary"
-          [disabled]="saving || form.invalid"
-        >
-          {{ saving ? 'Saving…' : responder ? 'Update' : 'Create' }}
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
+      <small>{{responder?.locationId ? 'Leave blank to keep the current response point.' : 'A confirmed position and a current qualification are required to receive offers.'}}</small>
+    </fieldset>
+    @if(error){<p role="alert">{{error}}</p>}
+    <div class="ops-actions"><button type="button" (click)="cancel()" [disabled]="saving">Cancel</button>
+      <button type="submit" class="ops-primary" [disabled]="saving">{{saving ? 'Saving…' : 'Save responder'}}</button></div>
+  </form>
+</section>

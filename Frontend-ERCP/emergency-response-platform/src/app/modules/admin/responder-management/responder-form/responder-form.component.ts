@@ -1,53 +1,50 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { finalize, of, switchMap, timeout } from 'rxjs';
 import { ResponderService, ResponderDTO, ResponderStatus, ResponderType } from '../../../../core/services/responder.service';
 
 @Component({
   selector: 'app-responder-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './responder-form.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./responder-form.component.css']
 })
-export class ResponderFormComponent implements OnInit {
-  @Input() responder?: ResponderDTO;
-  @Output() submit = new EventEmitter<ResponderDTO>();
-
-  name = '';
-  stationLocation = '';
-  qualifiedUntil = '';
-  loginName = '';
-  type = ResponderType.PARAMEDIC;
-  latitude: number | null = null;
-  longitude: number | null = null;
+export class ResponderFormComponent {
+  readonly types = Object.values(ResponderType);
+  readonly form;
   saving = false;
   error = '';
-  readonly RESPONDER_TYPES = Object.values(ResponderType);
 
   constructor(
     private dialogRef: MatDialogRef<ResponderFormComponent>,
-    private responderService: ResponderService
-  ) {}
-
-  ngOnInit(): void {
-    if (this.responder) {
-      this.name = this.responder.name;
-      this.loginName = this.responder.loginName || this.responder.name;
-      this.qualifiedUntil = this.responder.qualifiedUntil || '';
-      this.stationLocation = this.responder.stationLocation;
-      this.type = this.responder.type;
-    }
+    private responderService: ResponderService,
+    @Inject(MAT_DIALOG_DATA) readonly responder: ResponderDTO | null
+  ) {
+    this.form = new FormGroup({
+      name: new FormControl(responder?.name ?? '', {nonNullable:true, validators:[Validators.required, Validators.maxLength(255)]}),
+      loginName: new FormControl(responder?.loginName ?? responder?.name ?? '', {nonNullable:true, validators:Validators.maxLength(100)}),
+      stationLocation: new FormControl(responder?.stationLocation ?? '', {nonNullable:true, validators:[Validators.required, Validators.maxLength(255)]}),
+      type: new FormControl(responder?.type ?? ResponderType.PARAMEDIC, {nonNullable:true}),
+      qualifiedUntil: new FormControl(responder?.qualifiedUntil ?? '', {nonNullable:true}),
+      latitude: new FormControl<number | null>(null),
+      longitude: new FormControl<number | null>(null)
+    });
   }
 
   handleSubmit(): void {
     if (this.saving) return;
+    this.form.markAllAsTouched();
     this.error = '';
-    const {latitude, longitude} = this;
+    const {name,loginName,stationLocation,type,qualifiedUntil,latitude,longitude} = this.form.getRawValue();
+    if (this.form.invalid || !name.trim() || !stationLocation.trim()) {
+      this.error = 'Enter a responder name and station, and check the field lengths.';
+      return;
+    }
     const hasCoordinates = latitude !== null || longitude !== null;
     if (hasCoordinates && (latitude === null || longitude === null || !Number.isFinite(latitude)
         || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) {
@@ -57,15 +54,15 @@ export class ResponderFormComponent implements OnInit {
 
     const profile: ResponderDTO = {
       responderId: this.responder?.responderId ?? 0,
-      name: this.name.trim(), loginName: this.loginName.trim() || this.name.trim(), qualifiedUntil: this.qualifiedUntil || undefined,
-      stationLocation: this.stationLocation,
+      name: name.trim(), loginName: loginName.trim() || name.trim(), qualifiedUntil: qualifiedUntil || undefined,
+      stationLocation: stationLocation.trim(),
       status: this.responder?.status ?? ResponderStatus.AVAILABLE,
-      type: this.type,
+      type,
       incidentId: this.responder?.incidentId ?? 0
     };
     this.saving = true;
     const location = latitude !== null && longitude !== null
-      ? this.responderService.saveResponsePoint(latitude, longitude, this.stationLocation)
+      ? this.responderService.saveResponsePoint(latitude, longitude, stationLocation.trim())
       : of(this.responder?.locationId);
     location.pipe(
       switchMap(locationId => {

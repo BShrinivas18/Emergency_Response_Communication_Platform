@@ -32,8 +32,7 @@ export class ResponderManagementComponent implements OnInit {
   }
   select(r:ResponderDTO) { this.selected=r; this.credential=undefined; this.confirmDelete=false; this.message=''; }
   edit(r?:ResponderDTO) {
-    const ref=this.dialog.open(ResponderFormComponent,{width:'520px',maxWidth:'95vw'});
-    ref.componentInstance.responder=r;
+    const ref=this.dialog.open(ResponderFormComponent,{data:r ?? null,width:'520px',maxWidth:'95vw',autoFocus:'dialog',delayFocusTrap:false});
     ref.afterClosed().subscribe(async saved=>{ if(saved){await this.refresh(); this.select(saved);} });
   }
   async account(action:'create'|'reset') {
