@@ -17,5 +17,6 @@ import { ResponderDashboardComponent} from './modules/responder/dashboard/dashbo
 
 })
 export class AppComponent {
+  readonly hostedTesting = window.location.hostname.endsWith('.vercel.app');
   title = 'emergency-response-platform';
 }

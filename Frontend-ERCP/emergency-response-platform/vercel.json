@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "outputDirectory": "dist/emergency-response-platform/browser",
+  "routes": [
+    { "src": "/api(?:/.*)?", "status": 503, "headers": { "Cache-Control": "no-store" } },
+    { "handle": "filesystem" },
+    { "src": "/.*", "dest": "/index.html" }
+  ]
+}
