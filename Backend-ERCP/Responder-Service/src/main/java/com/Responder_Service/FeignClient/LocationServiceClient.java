@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
 import java.util.Set;
 
-@FeignClient(name = "LOCATION-SERVICE",path = "/locations")
+@FeignClient(name = "LOCATION-SERVICE", url = "${ercp.services.location-url:}",path = "/locations")
 public interface LocationServiceClient {
 
     record DistanceRequest(double latitude, double longitude, Set<Integer> ids) {}

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
-@FeignClient(name = "INCIDENT-SERVICE",path = "/incidents")
+@FeignClient(name = "INCIDENT-SERVICE", url = "${ercp.services.incident-url:}",path = "/incidents")
 public interface IncidentServiceClient {
 
     @GetMapping("/victim/{victimId}")

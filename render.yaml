@@ -1,0 +1,252 @@
+# Free testing only. Supply passwords in Render; never add them to this file.
+services:
+  - type: web
+    name: ercp-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: Api-Gateway-Server
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_gateway?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_gateway_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        fromService:
+          name: ercp-incident
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: RESPONDER_SERVICE_URL
+        fromService:
+          name: ercp-responder
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOCATION_SERVICE_URL
+        fromService:
+          name: ercp-location
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VICTIM_SERVICE_URL
+        fromService:
+          name: ercp-victim
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOG_SERVICE_URL
+        fromService:
+          name: ercp-log
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ERCP_BOOTSTRAP_ADMIN_USERNAME
+        value: test-admin
+      - key: ERCP_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+  - type: web
+    name: ercp-incident
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: Incident-Service
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_incident?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_incident_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: RESPONDER_SERVICE_URL
+        fromService:
+          name: ercp-responder
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOCATION_SERVICE_URL
+        fromService:
+          name: ercp-location
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VICTIM_SERVICE_URL
+        fromService:
+          name: ercp-victim
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOG_SERVICE_URL
+        fromService:
+          name: ercp-log
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: web
+    name: ercp-responder
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: Responder-Service
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_responder?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_responder_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        fromService:
+          name: ercp-incident
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOCATION_SERVICE_URL
+        fromService:
+          name: ercp-location
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOG_SERVICE_URL
+        fromService:
+          name: ercp-log
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: web
+    name: ercp-location
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: Location-Service
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_location?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_location_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        fromService:
+          name: ercp-incident
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: RESPONDER_SERVICE_URL
+        fromService:
+          name: ercp-responder
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VICTIM_SERVICE_URL
+        fromService:
+          name: ercp-victim
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: web
+    name: ercp-victim
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: Victim-Service
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_victim?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_victim_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        fromService:
+          name: ercp-incident
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LOCATION_SERVICE_URL
+        fromService:
+          name: ercp-location
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: web
+    name: ercp-log
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: Log-Service
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_log?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_log_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: INCIDENT_SERVICE_URL
+        fromService:
+          name: ercp-incident
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+  - type: web
+    name: ercp-user
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
+    branch: feature/free-tier-testing
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    envVars:
+      - fromGroup: ercp-testing-shared
+      - key: SERVICE
+        value: User-Service
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_user?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ercp_user_app
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+envVarGroups:
+  - name: ercp-testing-shared
+    envVars:
+      - key: ERCP_INTERNAL_TOKEN
+        generateValue: true

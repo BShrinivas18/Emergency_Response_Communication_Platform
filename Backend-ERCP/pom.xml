@@ -7,6 +7,7 @@
     <spring-cloud.version>2026.0.0</spring-cloud.version>
   </properties>
   <modules>
+    <module>Hosted-Support</module>
     <module>Api-Gateway-Server</module>
     <module>Eureka-Server</module>
     <module>Incident-Service</module>

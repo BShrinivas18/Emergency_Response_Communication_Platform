@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "VICTIM-SERVICE",path = "/victims")
+@FeignClient(name = "VICTIM-SERVICE", url = "${ercp.services.victim-url:}",path = "/victims")
 public interface VictimServiceClient {
 
     @PostMapping

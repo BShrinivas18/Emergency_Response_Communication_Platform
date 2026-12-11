@@ -56,7 +56,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 //                        .requestMatchers("/responders/create/**","/responders/update","/responders/delete","/responders/getAll", "/incidents/{id}").hasRole("ADMIN")
 //                        .requestMatchers(("/responders/request-additional/{id}/{type}")).hasRole("RESPONDER")
-                        .requestMatchers(HttpMethod.GET, "/", "/locations/places").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/actuator/health", "/locations/places").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login", "/incidents/create", "/incidents/erss-simulator").permitAll()
                         .requestMatchers("/register").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/user/**").authenticated()

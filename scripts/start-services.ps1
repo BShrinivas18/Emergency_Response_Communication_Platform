@@ -44,7 +44,7 @@ foreach ($service in $Services) {
  }
  $project = Join-Path $root "Backend-ERCP/$service"
  if (!$SkipBuild) {
-   & mvn -B -o -f (Join-Path $project 'pom.xml') -DskipTests package *> (Join-Path $state "$service-build.log")
+   & mvn -B -o -f (Join-Path $root 'Backend-ERCP/pom.xml') -pl $service -am -DskipTests package *> (Join-Path $state "$service-build.log")
    if ($LASTEXITCODE -ne 0) { throw "$service BUILD FAILED; inspect .local-run/$service-build.log" }
  }
  $jar = Get-ChildItem (Join-Path $project 'target') -Filter '*.jar' | Select-Object -First 1

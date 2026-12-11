@@ -5,7 +5,7 @@ import com.Responder_Service.Enums.IncidentStatus;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
-@FeignClient(name = "INCIDENT-SERVICE",path = "/incidents")
+@FeignClient(name = "INCIDENT-SERVICE", url = "${ercp.services.incident-url:}",path = "/incidents")
 public interface IncidentServiceClient {
 
     @GetMapping("/{id}/dispatch-context")

@@ -25,6 +25,8 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class IncidentService {
+    @Autowired(required=false)
+    private org.ercp.hosted.HostedActivityWindow hostedActivity;
 
     private final IncidentRepository incidentRepository;
     private final LocationServiceClient locationServiceClient;
@@ -274,6 +276,7 @@ public class IncidentService {
 
     @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="${ercp.intake-sync-ms:5000}",initialDelay=15000)
     public void syncDispatch() {
+        if (hostedActivity != null && !hostedActivity.active()) return;
         for(Incident incident:incidentRepository.pendingDispatch()) {
             try { registerDispatch(incident,null); }
             catch(RuntimeException e){ log.warn("Dispatch intake still pending for incident {}",incident.getIncidentId()); }

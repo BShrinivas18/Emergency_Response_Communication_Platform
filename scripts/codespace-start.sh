@@ -66,7 +66,7 @@ revision=$(git rev-parse HEAD)
 if [[ ! -f "$state/built" || $(cat "$state/built") != "$revision" || ! -f "$front/dist/emergency-response-platform/browser/index.html" ]]; then
   (cd "$front" && npm ci --no-audit --no-fund && npm run build)
   for svc in "${services[@]}"; do
-    mvn -B -ntp -f "$root/Backend-ERCP/$svc/pom.xml" -DskipTests package > "$state/$svc-build.log" || { tail -30 "$state/$svc-build.log"; exit 1; }
+    mvn -B -ntp -f "$root/Backend-ERCP/pom.xml" -pl "$svc" -am -DskipTests package > "$state/$svc-build.log" || { tail -30 "$state/$svc-build.log"; exit 1; }
   done
   printf '%s' "$revision" > "$state/built"
 fi

@@ -1,0 +1,44 @@
+ercp:
+  hosted:
+    gateway: true
+spring:
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: INCIDENT_SERVICE
+              uri: ${ercp.services.incident-url}
+              predicates:
+                - Path=/incidents/**
+              filters:
+                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
+                - SetRequestHeader=X-ERCP-Interactive-Request,true
+            - id: RESPONDER_SERVICE
+              uri: ${ercp.services.responder-url}
+              predicates:
+                - Path=/responders/**
+              filters:
+                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
+                - SetRequestHeader=X-ERCP-Interactive-Request,true
+            - id: LOCATION_SERVICE
+              uri: ${ercp.services.location-url}
+              predicates:
+                - Path=/locations/**
+              filters:
+                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
+                - SetRequestHeader=X-ERCP-Interactive-Request,true
+            - id: VICTIM_SERVICE
+              uri: ${ercp.services.victim-url}
+              predicates:
+                - Path=/victims/**
+              filters:
+                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
+                - SetRequestHeader=X-ERCP-Interactive-Request,true
+            - id: LOG_SERVICE
+              uri: ${ercp.services.log-url}
+              predicates:
+                - Path=/logs/**
+              filters:
+                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
+                - SetRequestHeader=X-ERCP-Interactive-Request,true

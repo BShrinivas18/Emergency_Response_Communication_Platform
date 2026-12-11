@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
-@FeignClient(name = "LOCATION-SERVICE",path = "/locations")
+@FeignClient(name = "LOCATION-SERVICE", url = "${ercp.services.location-url:}",path = "/locations")
 public interface LocationServiceClient {
     @GetMapping("/{id}")
      public LocationDTO getLocationById(@PathVariable int id);

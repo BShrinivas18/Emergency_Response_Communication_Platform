@@ -1,0 +1,9 @@
+.git
+.codex
+.local-run
+.env
+.env.*
+**/target
+**/node_modules
+Frontend-ERCP
+**/*.log

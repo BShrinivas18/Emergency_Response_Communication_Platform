@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@FeignClient(name = "RESPONDER-SERVICE",path = "/responders")
+@FeignClient(name = "RESPONDER-SERVICE", url = "${ercp.services.responder-url:}",path = "/responders")
 public interface ResponderServiceClient {
 
     @PostMapping("/assign-responder")
