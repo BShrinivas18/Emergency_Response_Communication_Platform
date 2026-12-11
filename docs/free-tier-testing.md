@@ -148,6 +148,24 @@ The database-backed context/fixture suite and hosted end-to-end tests are still
 pending. The first local context attempt had no running local database configured;
 the passing unit run explicitly excludes those integration tests. Neon provisioning
 and Vercel project creation do not mean that the application has been deployed.
-Render deployment is waiting for account sign-in. Vercel automatic preview deploys
-are temporarily disabled until the gateway URL is configured; re-enable them when
-the complete hosted flow is ready.
+The frontend is now deployed at [ercp-testing.vercel.app](https://ercp-testing.vercel.app).
+The landing page and staff sign-in route returned HTTP 200 and browser navigation
+to the sign-in form was verified. The Render dashboard validated the seven-service
+Blueprint on the Hobby workspace (no payment method on file). Applying the
+Blueprint still requires its per-service secrets. Until the gateway is connected,
+the Vercel API returns HTTP 503 with `Cache-Control: no-store`; the site cannot
+receive incident reports. This public-repository import supports manual deployment;
+configure the Git provider separately if automatic Render deployment is desired.
+Vercel automatic preview deploys are temporarily disabled.
+
+After the gateway is connected, warm the services, seed the demo responders and run:
+
+```powershell
+python scripts/check-hosted-workflow.py
+```
+
+This tests the hosted API through the Vercel site, with separate dispatcher and
+responder logins. It uses the two synthetic fire crews, checks which one receives
+the offer, follows it to closure and checks the audit actors and release of the
+crew. It refuses to dispatch with non-demo responders present. The first hosted
+attempt stopped at the gateway readiness check (HTTP 503); it created no incident.
