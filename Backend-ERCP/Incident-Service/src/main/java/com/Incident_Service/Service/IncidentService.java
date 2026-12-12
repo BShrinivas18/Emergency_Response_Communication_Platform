@@ -53,7 +53,14 @@ public class IncidentService {
 
     LocationDTO determineLocation(LocationDTO point) {
         IntakeStore.validatePoint(point);
-        return locationServiceClient.resolvePoint(point);
+        try {
+            return locationServiceClient.resolvePoint(point);
+        } catch (feign.FeignException.NotFound missingRoute) {
+            // A rolling deployment may still route a peer request to the previous API.
+            return locationServiceClient.findByLatitudeAndLongitude(point.getLatitude(), point.getLongitude())
+                    .orElseGet(() -> locationServiceClient.createLocation(
+                            new LocationDTO(0, point.getLatitude(), point.getLongitude(), point.getAddress())));
+        }
     }
 
     public Optional<DispatchContext> getDispatchContext(int id) {

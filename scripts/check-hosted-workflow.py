@@ -107,7 +107,7 @@ def run():
     places = api("/locations/places?q=Training%20Square")
     place = next(p for p in places if p["address"] == "Training Square, Bengaluru (demo)")
     key = str(uuid.uuid4())
-    report = {"type": "FIRE", "incidentLocation": {"address": place["address"]}}
+    report = {"type": "FIRE", "victimContact": "Synthetic drill callback", "incidentLocation": {"address": place["address"]}}
     receipt = api("/incidents/create", body=report, key=key, expect=201)
     ident = receipt["incidentId"]
     print(f"Created synthetic incident {ident}.", flush=True)
@@ -130,6 +130,12 @@ def run():
             time.sleep(2)
         detail = api(case, admin)
         check(detail["incident"]["stage"] == "TRIAGE_PENDING", "Incident did not reach triage")
+        for _ in range(20):
+            if api(f"/incidents/{ident}", admin).get("victimContact") == report["victimContact"]:
+                break
+            time.sleep(2)
+        else:
+            raise RuntimeError("Synthetic callback did not reach the Victim service")
         detail = action("TRIAGE", detail, capability="FIREFIGHTER", priority="URGENT", count=1)
         who, staff = matches[engines[0]]
         check(detail["incident"]["stage"] == "ASSIGNMENT_OFFERED" and

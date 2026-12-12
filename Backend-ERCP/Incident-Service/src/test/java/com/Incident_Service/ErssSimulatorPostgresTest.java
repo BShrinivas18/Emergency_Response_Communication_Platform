@@ -144,6 +144,26 @@ class ErssSimulatorPostgresTest {
         }
     }
 
+    @Test void verifiesWrittenAddressWhenLocationServesThePreviousApi() throws Exception {
+        UUID key = UUID.randomUUID();
+        var point = new com.Incident_Service.Dto.LocationDTO(0, 12.0, 77.0, "Synthetic verification");
+        var saved = new com.Incident_Service.Dto.LocationDTO(21, 12.0, 77.0, "Synthetic verification");
+        when(locations.getVerifiedPlace(1)).thenReturn(point);
+        when(locations.resolvePoint(any())).thenThrow(org.mockito.Mockito.mock(feign.FeignException.NotFound.class));
+        when(locations.findByLatitudeAndLongitude(12.0, 77.0)).thenReturn(java.util.Optional.of(saved));
+        try {
+            int id = json.readTree(report(key, "{\"type\":\"FIRE\",\"incidentLocation\":{\"address\":\"Synthetic verification\"}}")
+                    .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("incidentId").asInt();
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/incidents/{id}/verified-place/1", id)
+                    .header("X-ERCP-Actor", "test-dispatcher")).andExpect(status().isNoContent());
+            assertEquals(21, jdbc.queryForObject("SELECT location_id FROM incidents WHERE incident_id=?", Integer.class, id));
+            delivery.deliverNext(Kind.DISPATCH);
+            verify(responders).assignResponder(argThat(d -> d.incidentId()==id && d.locationId()==21));
+        } finally {
+            jdbc.update("DELETE FROM incidents WHERE intake_key=?", key);
+        }
+    }
+
     @Test void slowPeersCannotPreventReceiptAndEachDeliveryLaneRecovers() throws Exception {
         UUID key = UUID.randomUUID();
         String body = """
