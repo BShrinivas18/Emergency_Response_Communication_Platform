@@ -54,7 +54,7 @@ foreach ($service in $Services) {
    & mvn -B -o -f (Join-Path $root 'Backend-ERCP/pom.xml') -pl $service -am -DskipTests package *> (Join-Path $state "$service-build.log")
    if ($LASTEXITCODE -ne 0) { throw "$service BUILD FAILED; inspect .local-run/$service-build.log" }
  }
- $jar = Get-ChildItem (Join-Path $project 'target') -Filter '*.jar' | Select-Object -First 1
+ $jar = Get-ChildItem (Join-Path $project 'target') -Filter '*.jar' | Where-Object Name -NotLike '*-embedded.jar' | Select-Object -First 1
  if (!$jar) { throw "Package missing for $service; run without -SkipBuild" }
  $env:SERVER_PORT = [string]$config[0]
  $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://127.0.0.1:55432/${DatabasePrefix}_$($config[1])"

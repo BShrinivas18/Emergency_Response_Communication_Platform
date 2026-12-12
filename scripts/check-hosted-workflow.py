@@ -7,6 +7,7 @@ import time
 import uuid
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -53,16 +54,20 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
-def api(path, token=None, body=None, expect=200, method=None, key=None):
+def api(path, token=None, body=None, expect=200, method=None, key=None, form=None):
     headers = {"Accept": "application/json"}
     if key:
         headers["Idempotency-Key"] = key
     if token:
         headers["Authorization"] = "Bearer " + token
-    if body is not None:
+    data = None
+    if form is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+        data = urlencode(form).encode()
+    elif body is not None:
         headers["Content-Type"] = "application/json"
-    request = Request(SITE + "/api" + path, headers=headers, method=method,
-                      data=json.dumps(body).encode() if body is not None else None)
+        data = json.dumps(body).encode()
+    request = Request(SITE + "/api" + path, headers=headers, method=method, data=data)
     try:
         response = http.open(request, timeout=100)
     except HTTPError as error:
@@ -101,6 +106,13 @@ def run():
         api(f"/responders/{ident}/position", staff, {"latitude": lat, "longitude": lon})
         matches[name] = ident, staff
     api("/responders/dispatch/cases", matches[engines[0]][1], expect=403)
+    form = {"name": "Hosted drill profile", "contactInfo": "Synthetic", "role": "RESPONDER"}
+    api("/user/create", form=form, expect=401)
+    api("/user/create", matches[engines[0]][1], form=form, expect=403)
+    profile = api("/user/create", admin, form=form)
+    check(profile["userId"] > 0 and profile["name"] == form["name"] and profile["role"] == form["role"],
+          "The legacy contact profile was not created")
+    print("PASS: admin-only contact profile creation.")
     api("/audit/events", expect=401)
     api("/audit/events", matches[engines[0]][1], expect=403)
     api("/audit/internal/events", admin, [], expect=403)

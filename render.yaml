@@ -33,7 +33,7 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
       - key: LOCATION_SERVICE_URL
         fromService:
-          name: ercp-location
+          name: ercp-responder
           type: web
           envVarKey: RENDER_EXTERNAL_URL
       - key: VICTIM_SERVICE_URL
@@ -82,7 +82,7 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
       - key: LOCATION_SERVICE_URL
         fromService:
-          name: ercp-location
+          name: ercp-responder
           type: web
           envVarKey: RENDER_EXTERNAL_URL
       - key: VICTIM_SERVICE_URL
@@ -115,10 +115,7 @@ services:
       - key: ERCP_LOCATION_POOL_USERNAME
         value: ercp_location_app
       - key: ERCP_LOCATION_POOL_PASSWORD
-        fromService:
-          name: ercp-location
-          type: web
-          envVarKey: SPRING_DATASOURCE_PASSWORD
+        sync: false
       - key: ERCP_CORE_ROLE
         value: dispatch
       - key: SPRING_DATASOURCE_URL
@@ -132,50 +129,9 @@ services:
           name: ercp-incident
           type: web
           envVarKey: RENDER_EXTERNAL_URL
-      - key: LOCATION_SERVICE_URL
-        fromService:
-          name: ercp-location
-          type: web
-          envVarKey: RENDER_EXTERNAL_URL
       - key: LOG_SERVICE_URL
         fromService:
           name: ercp-log
-          type: web
-          envVarKey: RENDER_EXTERNAL_URL
-  - type: web
-    name: ercp-location
-    runtime: docker
-    plan: free
-    region: singapore
-    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
-    branch: feature/free-tier-testing
-    dockerfilePath: ./deploy/Dockerfile
-    dockerContext: .
-    healthCheckPath: /actuator/health
-    autoDeployTrigger: commit
-    envVars:
-      - fromGroup: ercp-testing-shared
-      - key: SERVICE
-        value: Location-Service
-      - key: SPRING_DATASOURCE_URL
-        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_location?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
-      - key: SPRING_DATASOURCE_USERNAME
-        value: ercp_location_app
-      - key: SPRING_DATASOURCE_PASSWORD
-        sync: false
-      - key: INCIDENT_SERVICE_URL
-        fromService:
-          name: ercp-incident
-          type: web
-          envVarKey: RENDER_EXTERNAL_URL
-      - key: RESPONDER_SERVICE_URL
-        fromService:
-          name: ercp-responder
-          type: web
-          envVarKey: RENDER_EXTERNAL_URL
-      - key: VICTIM_SERVICE_URL
-        fromService:
-          name: ercp-victim
           type: web
           envVarKey: RENDER_EXTERNAL_URL
   - type: web
@@ -198,10 +154,7 @@ services:
       - key: ERCP_DIRECTORY_POOL_USERNAME
         value: ercp_user_app
       - key: ERCP_DIRECTORY_POOL_PASSWORD
-        fromService:
-          name: ercp-user
-          type: web
-          envVarKey: SPRING_DATASOURCE_PASSWORD
+        sync: false
       - key: SERVICE
         value: Victim-Service
       - key: SPRING_DATASOURCE_URL
@@ -217,7 +170,7 @@ services:
           envVarKey: RENDER_EXTERNAL_URL
       - key: LOCATION_SERVICE_URL
         fromService:
-          name: ercp-location
+          name: ercp-responder
           type: web
           envVarKey: RENDER_EXTERNAL_URL
   - type: web
@@ -247,28 +200,6 @@ services:
           name: ercp-incident
           type: web
           envVarKey: RENDER_EXTERNAL_URL
-  - type: web
-    # Legacy standalone API, outside the core application and its warm-up checks.
-    name: ercp-user
-    runtime: docker
-    plan: free
-    region: singapore
-    repo: https://github.com/BShrinivas18/Emergency_Response_Communication_Platform
-    branch: feature/free-tier-testing
-    dockerfilePath: ./deploy/Dockerfile
-    dockerContext: .
-    healthCheckPath: /actuator/health
-    autoDeployTrigger: commit
-    envVars:
-      - fromGroup: ercp-testing-shared
-      - key: SERVICE
-        value: User-Service
-      - key: SPRING_DATASOURCE_URL
-        value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_user?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
-      - key: SPRING_DATASOURCE_USERNAME
-        value: ercp_user_app
-      - key: SPRING_DATASOURCE_PASSWORD
-        sync: false
 envVarGroups:
   - name: ercp-testing-shared
     envVars:
