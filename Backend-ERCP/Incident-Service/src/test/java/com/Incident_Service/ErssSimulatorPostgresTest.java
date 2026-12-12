@@ -1,6 +1,7 @@
 package com.Incident_Service;
 
 import com.Incident_Service.Enums.IncidentType;
+import com.Incident_Service.Service.IntakeDelivery.Kind;
 import com.Incident_Service.FeignClient.LocationServiceClient;
 import com.Incident_Service.FeignClient.AuditServiceClient;
 import com.Incident_Service.FeignClient.ResponderServiceClient;
@@ -37,6 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnabledIfEnvironmentVariable(named = "ERSS_TEST_POSTGRES", matches = "true")
 @SpringBootTest(properties = {
         "eureka.client.enabled=false",
+        "ercp.intake-initial-ms=3600000",
+        "ercp.audit.poll-ms=3600000",
         "ercp.erss.simulator.enabled=true",
         "ercp.erss.simulator.poll-delay-ms=3600000",
         "spring.datasource.url=jdbc:postgresql://127.0.0.1:55432/ercp_ersstest_incident",
@@ -48,6 +51,7 @@ class ErssSimulatorPostgresTest {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
     @Autowired ErssHandoffWorker worker;
+    @Autowired com.Incident_Service.Service.IntakeDelivery delivery;
     @MockitoBean ErssTransport transport;
     @MockitoBean LocationServiceClient locations;
     @MockitoBean VictimServiceClient victims;
@@ -112,6 +116,73 @@ class ErssSimulatorPostgresTest {
         submit(key, "{\"latitude\":12}").andExpect(status().isBadRequest());
         submit(key, "{\"latitude\":0,\"longitude\":181}").andExpect(status().isBadRequest());
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM incidents WHERE erss_request_id = ?", Integer.class, key));
+    }
+
+    private ResultActions report(UUID key, String body) throws Exception {
+        return mvc.perform(post("/incidents/create").contentType("application/json")
+                .header("Idempotency-Key", key.toString()).content(body));
+    }
+
+    @Test void concurrentPublicRetriesReturnOneCommittedReceipt() throws Exception {
+        UUID key = UUID.randomUUID();
+        String body = "{\"type\":\"FIRE\",\"incidentLocation\":{\"address\":\"North gate\"}}";
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            java.util.concurrent.Callable<String> send = () -> {
+                start.await();
+                return report(key, body).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+            };
+            var first = pool.submit(send);
+            var second = pool.submit(send);
+            start.countDown();
+            assertEquals(json.readTree(first.get(15, TimeUnit.SECONDS)), json.readTree(second.get(15, TimeUnit.SECONDS)));
+            report(key, body.replace("North", "South")).andExpect(status().isConflict());
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM incidents WHERE intake_key=?", Integer.class, key));
+            verifyNoInteractions(locations, responders, victims);
+        } finally {
+            jdbc.update("DELETE FROM incidents WHERE intake_key=?", key);
+        }
+    }
+
+    @Test void slowPeersCannotPreventReceiptAndEachDeliveryLaneRecovers() throws Exception {
+        UUID key = UUID.randomUUID();
+        String body = """
+                {"type":"FIRE","incidentLocation":{"latitude":12,"longitude":77,"address":"Demo gate"},
+                 "victimContact":"synthetic callback"}
+                """;
+        var point = new com.Incident_Service.Dto.LocationDTO(17, 12.0, 77.0, "Demo gate");
+        when(locations.resolvePoint(any())).thenThrow(new RuntimeException("offline")).thenReturn(point);
+        org.mockito.Mockito.doThrow(new RuntimeException("lost acknowledgement")).doNothing()
+                .when(responders).assignResponder(any());
+        when(victims.attachContact(org.mockito.ArgumentMatchers.anyInt(), any()))
+                .thenThrow(new RuntimeException("offline")).thenReturn(87);
+        try {
+            int id = json.readTree(report(key, body).andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.victimContact").isEmpty())
+                    .andReturn().getResponse().getContentAsString()).path("incidentId").asInt();
+            verifyNoInteractions(locations, responders, victims);
+            delivery.deliverNext(Kind.LOCATION);
+            delivery.deliverNext(Kind.DISPATCH);
+            assertEquals(true, jdbc.queryForObject("SELECT dispatch_due>now() AND location_due>now() AND victim_id IS NULL FROM incidents WHERE incident_id=?", Boolean.class, id));
+            jdbc.update("UPDATE incidents SET dispatch_due=now() WHERE incident_id=?", id);
+            delivery.deliverNext(Kind.DISPATCH);
+            verify(responders, org.mockito.Mockito.times(2)).assignResponder(argThat(d -> d.incidentId()==id && d.locationId()==0));
+            assertEquals(true, jdbc.queryForObject("SELECT dispatch_synced FROM incidents WHERE incident_id=?", Boolean.class, id));
+            jdbc.update("UPDATE incidents SET location_due=now() WHERE incident_id=?", id);
+            delivery.deliverNext(Kind.LOCATION);
+            delivery.deliverNext(Kind.CONTACT);
+            delivery.deliverNext(Kind.DISPATCH);
+            verify(responders).assignResponder(argThat(d -> d.incidentId()==id && d.locationId()==17));
+            jdbc.update("UPDATE incidents SET contact_due=now() WHERE incident_id=?", id);
+            delivery.deliverNext(Kind.CONTACT);
+            assertEquals(true, jdbc.queryForObject("""
+                    SELECT victim_id=87 AND pending_contact IS NULL AND location_due IS NULL
+                    AND contact_due IS NULL AND dispatch_synced FROM incidents WHERE incident_id=?
+                    """, Boolean.class, id));
+            report(key, body).andExpect(status().isCreated()).andExpect(jsonPath("$.incidentId").value(id));
+        } finally {
+            jdbc.update("DELETE FROM incidents WHERE intake_key=?", key);
+        }
     }
 
     private int accept(UUID key, String location) throws Exception {

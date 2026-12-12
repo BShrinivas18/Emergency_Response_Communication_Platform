@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 @FeignClient(name = "VICTIM-SERVICE", url = "${ercp.services.victim-url:}",path = "/victims")
 public interface VictimServiceClient {
 
+    @org.springframework.web.bind.annotation.PutMapping("/internal/incidents/{id}")
+    Integer attachContact(@PathVariable int id, @RequestBody VictimDTO victim);
+
     @PostMapping
     public VictimDTO createVictim( @RequestBody VictimDTO victim);
 

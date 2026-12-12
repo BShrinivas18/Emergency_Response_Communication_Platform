@@ -8,6 +8,9 @@ import java.util.Optional;
 
 @FeignClient(name = "LOCATION-SERVICE", url = "${ercp.services.location-url:}",path = "/locations")
 public interface LocationServiceClient {
+    @PostMapping("/internal/point")
+    LocationDTO resolvePoint(@RequestBody LocationDTO point);
+
     @GetMapping("/{id}")
      public LocationDTO getLocationById(@PathVariable int id);
 

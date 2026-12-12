@@ -58,6 +58,7 @@ public class SecurityConfig {
 //                        .requestMatchers(("/responders/request-additional/{id}/{type}")).hasRole("RESPONDER")
                         .requestMatchers(HttpMethod.GET, "/", "/actuator/health", "/locations/places").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login", "/incidents/create", "/incidents/erss-simulator").permitAll()
+                        .requestMatchers("/victims/internal/**", "/locations/internal/**").denyAll()
                         .requestMatchers("/register").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/audit/**").hasRole("ADMIN")
                         .requestMatchers("/audit/**").denyAll()
@@ -108,7 +109,7 @@ public class SecurityConfig {
         }
         config.setAllowCredentials(false);
         config.setAllowedOrigins(allowed);
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         source.registerCorsConfiguration("/**", config);
 

@@ -35,13 +35,16 @@ public class IncidentController {
 
     @PostMapping("/create")
 //
-    public ResponseEntity<?> createIncident(@RequestBody IncidentDTO incident) {
+    public ResponseEntity<?> createIncident(@RequestBody IncidentDTO incident,
+                                            @RequestHeader(value="Idempotency-Key", required=false) java.util.UUID key) {
         try {
 
-            IncidentDTO response = incidentService.reportIncident(incident);
+            IncidentDTO response = incidentService.reportIncident(incident, key);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Invalid incident type or coordinates"));
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(Collections.singletonMap("error", e.getReason()));
         } catch (Exception e) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)

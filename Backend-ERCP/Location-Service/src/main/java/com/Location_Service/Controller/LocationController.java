@@ -40,6 +40,11 @@ public class LocationController {
         return ResponseEntity.ok(locationService.getLocationById(id));
     }
 
+    @PostMapping("/internal/point")
+    public LocationDTO resolvePoint(@Valid @RequestBody LocationDTO point) {
+        return locationService.resolvePoint(point);
+    }
+
     @PostMapping("/lookup")
     public List<ProximityPoint> findByIds(@RequestBody Set<Integer> ids) {
         return locationService.findByIds(ids);

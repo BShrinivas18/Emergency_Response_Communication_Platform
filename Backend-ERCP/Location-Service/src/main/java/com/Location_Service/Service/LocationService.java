@@ -19,6 +19,17 @@ public class LocationService {
     private LocationRepository locationRepository;
 
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate db;
+
+    @org.springframework.transaction.annotation.Transactional
+    public LocationDTO resolvePoint(LocationDTO point) {
+        double lat = point.getLatitude() == 0 ? 0 : point.getLatitude();
+        double lon = point.getLongitude() == 0 ? 0 : point.getLongitude();
+        db.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {}, lat + "," + lon);
+        return findByLatitudeAndLongitude(lat, lon).orElseGet(() -> createLocation(point));
+    }
+
     public LocationDTO createLocation(LocationDTO locationDTO) {
 
 

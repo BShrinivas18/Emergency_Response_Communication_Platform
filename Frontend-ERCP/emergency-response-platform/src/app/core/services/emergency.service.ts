@@ -27,7 +27,7 @@ export class EmergencyService {
   }
 
   reportIncident(incident: Omit<Incident, 'incidentLocation' | 'victimLocation'> & {
-    incidentLocation: ReportLocation; victimLocation: ReportLocation;
+    incidentLocation: ReportLocation; victimLocation: ReportLocation; requestKey?: string;
   }): Observable<Incident> {
     const payload = {
       type: IncidentTypeMapping[incident.type] || incident.type,
@@ -36,7 +36,9 @@ export class EmergencyService {
       victimName: incident.victimName || null,
       victimContact: incident.victimContact || null
     };
-    return this.http.post<Incident>(`${this.apiUrl}/create`, payload).pipe(
+    return this.http.post<Incident>(`${this.apiUrl}/create`, payload, {
+      headers: {'Idempotency-Key': incident.requestKey ?? crypto.randomUUID()}
+    }).pipe(
       timeout(15000),
       map(receipt => {
         if (!Number.isInteger(receipt.incidentId) || receipt.incidentId <= 0) {

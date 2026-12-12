@@ -19,6 +19,11 @@ public class VictimController {
     private VictimService victimService;
 
 //    @PreAuthorize("hasRole('USER')")
+    @PutMapping("/internal/incidents/{id}")
+    public int attachContact(@PathVariable int id, @RequestBody VictimDTO contact) {
+        return victimService.attachContact(id, contact);
+    }
+
     @PostMapping
     public ResponseEntity<VictimDTO> createVictim(@RequestBody VictimDTO victimDTO) {
         return ResponseEntity.status(HttpStatus.CREATED)

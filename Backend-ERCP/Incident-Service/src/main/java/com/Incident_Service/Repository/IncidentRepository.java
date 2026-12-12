@@ -10,12 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface IncidentRepository extends JpaRepository<Incident,Integer> {
-    @Query(value="select * from incidents where coalesce(dispatch_synced,false)=false and erss_request_id is null order by incident_id limit 50",nativeQuery=true)
-    List<Incident> pendingDispatch();
-    @org.springframework.transaction.annotation.Transactional
-    @org.springframework.data.jpa.repository.Modifying
-    @Query("update Incident i set i.dispatchSynced=true where i.incidentId=:id and i.locationId=:location")
-    int synced(int id,int location);
+    Optional<Incident> findByIntakeKey(UUID key);
 
     List<Incident> findByStatus(IncidentStatus status);
     List<Incident> findByVictimId(int victimId);
@@ -23,7 +18,7 @@ public interface IncidentRepository extends JpaRepository<Incident,Integer> {
 
     @org.springframework.transaction.annotation.Transactional
     @org.springframework.data.jpa.repository.Modifying
-    @Query("update Incident i set i.locationId=:location, i.dispatchSynced=false, i.placeVerifiedAt=:at, i.placeVerifiedBy=:actor where i.incidentId=:id and i.locationId=0 and i.status=:status and i.erssHandoff.state is null")
+    @Query("update Incident i set i.locationId=:location, i.dispatchSynced=false, i.dispatchDue=null, i.locationDue=null, i.placeVerifiedAt=:at, i.placeVerifiedBy=:actor where i.incidentId=:id and i.locationId=0 and i.status=:status and i.erssHandoff.state is null")
     int confirmPending(int id, int location, IncidentStatus status, java.time.Instant at, String actor);
 
     @Query(value = """

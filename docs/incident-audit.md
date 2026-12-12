@@ -32,3 +32,5 @@ Existing incident receipts and dispatch events are imported with their original 
 The six core hosted applications use the existing free infrastructure. The audit deployment reuses the Render resource `ercp-log`, the `ercp_log` database and port 8084 for local launches. The legacy User resource and database are retained. During a Codespace upgrade, stop the old stack before starting the renamed service on the same port.
 
 India's nationwide emergency number is **112**. The testing application accepts fictional reports. The **Call 112** link opens the device dialler. [Ministry of Home Affairs](https://www.mha.gov.in/emergency-response-support-system-erss)
+
+See [From report to responder](report-delivery.md) for receipt, triage and recovery behavior.

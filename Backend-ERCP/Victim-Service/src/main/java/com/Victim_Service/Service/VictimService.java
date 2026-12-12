@@ -27,6 +27,17 @@ public class VictimService {
     @Autowired
     private IncidentServiceClient incidentServiceClient;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    public int attachContact(int incidentId, VictimDTO contact) {
+        return jdbc.queryForObject("""
+                INSERT INTO victims(source_incident_id, name, contact_info, location_id) VALUES (?, ?, ?, ?)
+                ON CONFLICT (source_incident_id) DO UPDATE SET source_incident_id = excluded.source_incident_id
+                RETURNING victim_id
+                """, Integer.class, incidentId, contact.getName(), contact.getContactInfo(), contact.getLocationId());
+    }
+
     @Transactional
     public VictimDTO createVictim(VictimDTO victimDTO) {
 

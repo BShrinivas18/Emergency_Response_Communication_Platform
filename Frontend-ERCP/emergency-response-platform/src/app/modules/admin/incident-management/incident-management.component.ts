@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy,Component,OnInit,OnDestroy,inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { firstValueFrom,forkJoin } from 'rxjs';
+import { firstValueFrom,timeout } from 'rxjs';
 import { DispatchClient,DispatchCase,Detail,DispatchEvent,stageLabel } from '../../../core/services/dispatch.service';
 import { BoardReport, IncidentManagementService } from '../../../core/services/incident-management.service';
 import { LocationService,AddressCandidate } from '../../../core/services/location.service';
@@ -13,20 +13,44 @@ export class IncidentManagementComponent implements OnInit,OnDestroy {
  rows:BoardReport[]=[]; cases=new Map<number,DispatchCase>(); alerts:DispatchEvent[]=[]; selected?:BoardReport; detail?:Detail;
  readonly types=Object.values(ResponderType); readonly label=stageLabel;
  filter=''; capability=''; priority='STANDARD'; count=1; reason=''; originalId?:number; query=''; matches:AddressCandidate[]=[];
+ boardWarning=''; dispatchAvailable=false;
  pending=false; message=''; action='TRIAGE';
  ngOnInit(){void this.refresh();this.timer=setInterval(()=>void this.refresh(),7000);}
  ngOnDestroy(){clearInterval(this.timer);this.selection++;}
  get visible(){const q=this.filter.toLowerCase().trim();return this.rows.filter(r=>(r.incidentId+' '+r.type+' '+(r.address || '')).toLowerCase().includes(q));}
  async refresh(){if(this.loading || this.pending)return;this.loading=true;
-  try{const d=await firstValueFrom(forkJoin({rows:this.reports.boardReports(),cases:this.dispatch.cases(),alerts:this.dispatch.alerts()}));
-   this.rows=d.rows.sort((a,b)=>b.incidentId-a.incidentId);this.cases=new Map(d.cases.map(c=>[c.incidentId,c]));this.alerts=d.alerts;
+  try {
+   const warnings: string[] = [];
+   const reports = firstValueFrom(this.reports.boardReports().pipe(timeout(15000))).then(rows => {
+    this.rows = rows.sort((a,b) => b.incidentId-a.incidentId);
+   }).catch(() => { warnings.push('Report list unavailable. Showing the last refresh.'); });
+   const cases = firstValueFrom(this.dispatch.cases().pipe(timeout(15000))).then(rows => {
+    this.cases = new Map(rows.map(c => [c.incidentId,c])); this.dispatchAvailable = true;
+   }).catch(() => {
+    this.dispatchAvailable = false; this.detail = undefined;
+    warnings.push('Dispatch is unavailable. Live stages and actions will return when it reconnects.');
+   });
+   const alerts = firstValueFrom(this.dispatch.alerts().pipe(timeout(15000))).then(rows => { this.alerts = rows; })
+    .catch(() => { this.alerts = []; warnings.push('Dispatch notifications unavailable.'); });
+   await Promise.all([reports,cases,alerts]);
+   this.boardWarning = warnings.join(' ');
    if(this.selected){this.selected=this.rows.find(r=>r.incidentId===this.selected?.incidentId);await this.loadDetail();}
-  }catch{this.message='Could not refresh the board.';}finally{this.loading=false;}}
+  } finally {this.loading=false;}
+ }
+ rowStage(r:BoardReport):string {
+  if(r.simulator)return 'Simulator report';
+  if(this.dispatchAvailable && this.cases.has(r.incidentId))return this.label(this.cases.get(r.incidentId)!.stage);
+  switch(r.dispatchDelivery){
+   case 'DELIVERED':return 'Delivered to dispatch';
+   case 'AWAITING_ACK':return 'Awaiting dispatch confirmation';
+   default:return 'Received · dispatch pending';
+  }
+ }
  choose(r:BoardReport){this.selection++;this.selected=r;this.detail=undefined;this.matches=[];this.reason='';this.message='';this.originalId=undefined;
   this.query=r.address || '';const c=this.cases.get(r.incidentId);this.capability=c?.capability || '';this.priority=c?.priority || 'STANDARD';this.count=1;
   this.action=c?.stage==='TRIAGE_PENDING'?'TRIAGE':c?.stage==='RESOLVED'?'CLOSE':'ADD';void this.loadDetail();}
- private async loadDetail(){const id=this.selected?.incidentId,key=this.selection;if(!id || !this.cases.has(id))return;
-  const d=await firstValueFrom(this.dispatch.detail(id)).catch(()=>undefined);
+ private async loadDetail(){const id=this.selected?.incidentId,key=this.selection;if(!id || !this.dispatchAvailable || !this.cases.has(id))return;
+  const d=await firstValueFrom(this.dispatch.detail(id).pipe(timeout(15000))).catch(()=>undefined);
   if(key!==this.selection || this.pending)return;
   if(d && (!this.detail || this.detail.incident.stage !== d.incident.stage)) {
     const stage=d.incident.stage;

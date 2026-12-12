@@ -12,6 +12,7 @@ export interface BoardReport {
   timestamp: string;
   address?: string;
   simulator: boolean;
+  dispatchDelivery?: 'SIMULATOR' | 'PENDING' | 'AWAITING_ACK' | 'DELIVERED';
 }
 @Injectable({
   providedIn: 'root'

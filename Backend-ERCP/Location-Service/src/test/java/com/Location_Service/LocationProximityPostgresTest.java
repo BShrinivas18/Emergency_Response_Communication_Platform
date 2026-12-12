@@ -35,6 +35,15 @@ class LocationProximityPostgresTest {
                 .andExpect(jsonPath("$.latitude").value(12.5));
     }
 
+    @Test void replayedPointDeliveryUsesOneLocation() throws Exception {
+        String body = "{\"latitude\":-19.281,\"longitude\":119.153,\"address\":\"Demo point\"}";
+        var first = mvc.perform(post("/locations/internal/point").contentType("application/json").content(body))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var second = mvc.perform(post("/locations/internal/point").contentType("application/json").content(body))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertEquals(first, second);
+    }
+
     @Test void exactLookupHandlesLegacyDuplicatesAndBatchReturnsOnlyRequestedCoordinates() throws Exception {
         Location first = locations.save(new Location(0, -32.43, 120.15, "First station"));
         Location duplicate = locations.save(new Location(0, -32.43, 120.15, "Second station"));

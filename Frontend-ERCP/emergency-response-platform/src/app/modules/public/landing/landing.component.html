@@ -46,7 +46,7 @@
         </div>
         <p>Send an SOS report using this device’s location. Use this when you’re at the scene.</p>
         <button class="action" type="button" (click)="sendSOSAlert()" [disabled]="submissionPending">
-          {{ submissionPending ? 'Sending SOS…' : 'Send SOS from my location' }}
+          {{ submissionPending ? 'Sending SOS…' : retryingSOS ? 'Retry this SOS' : 'Send SOS from my location' }}
           <svg class="icon" aria-hidden="true"><use href="report-icons.svg#arrow"/></svg>
         </button>
         <span class="visually-hidden" role="status">{{ submissionPending ? 'Requesting location and sending your SOS.' : '' }}</span>

@@ -128,6 +128,9 @@ class SecurityBoundaryTest {
     @Test void dispatchContextAndBatchLocationsAreServiceInternal() throws Exception {
         mvc.perform(get("/incidents/42/dispatch-context").with(user("admin").roles("ADMIN")))
             .andExpect(status().isForbidden());
+        mvc.perform(post("/locations/internal/point").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/victims/internal/incidents/7")
+                .with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
         mvc.perform(post("/locations/lookup").with(user("admin").roles("ADMIN"))
                 .contentType("application/json").content("[1,2]"))
             .andExpect(status().isForbidden());

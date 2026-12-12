@@ -49,6 +49,27 @@ describe('Incident audit dashboard', () => {
   });
 });
 
+describe('Incident board during a dispatch outage', () => {
+  it('shows an accepted report while dispatch and notifications are offline', async () => {
+    const {IncidentManagementComponent} = await import('./modules/admin/incident-management/incident-management.component');
+    TestBed.configureTestingModule({imports:[IncidentManagementComponent], providers:[provideHttpClient(), provideHttpClientTesting()]});
+    const fixture = TestBed.createComponent(IncidentManagementComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const board = fixture.componentInstance.refresh();
+    http.expectOne(API_ORIGIN + '/incidents/board').flush([{incidentId:52,type:'FIRE',timestamp:'2026-12-12T08:00:00',
+      address:'Demo north gate',simulator:false,dispatchDelivery:'AWAITING_ACK'}]);
+    for (const path of ['cases','alerts']) {
+      http.expectOne(API_ORIGIN + '/responders/dispatch/'+path).flush(null, {status:503,statusText:'Unavailable'});
+    }
+    await board;
+    expect(fixture.componentInstance.visible[0].address).toBe('Demo north gate');
+    expect(fixture.componentInstance.rowStage(fixture.componentInstance.visible[0])).toBe('Awaiting dispatch confirmation');
+    expect(fixture.componentInstance.boardWarning).toContain('Dispatch is unavailable');
+    expect(fixture.componentInstance.detail).toBeUndefined();
+    http.verify();
+  });
+});
+
 describe('ERSS simulator', () => {
   it('keeps the real call option and retries the same fictional report until receipt', async () => {
     TestBed.configureTestingModule({
@@ -98,6 +119,7 @@ describe('Stabilization: HTTP acknowledgement', () => {
     http.expectNone(`${API_ORIGIN}/incidents/create`);
     result.subscribe(next);
     const request = http.expectOne(`${API_ORIGIN}/incidents/create`);
+    expect(request.request.headers.get('Idempotency-Key')).toMatch(/^[a-f0-9-]{36}$/);
     expect(request.request.body.victimName).toBeNull(); expect(request.request.body.type).toBe('SOS_REQUEST');
     request.flush({...incident, incidentId: 42}, {status: 201, statusText: 'Created'});
     expect(next).toHaveBeenCalledTimes(1); expect(service.getcurrentIncidentId()).toBe(42);
@@ -141,6 +163,15 @@ describe('Stabilization: truthful SOS feedback', () => {
   it('shows unconfirmed on network failure', async () => {
     const submission = component.sendSOSAlert(); await Promise.resolve(); response.error(new Error()); await submission;
     expect(dialog.open).not.toHaveBeenCalled(); expect(component.submissionError).toContain('not confirmed');
+  });
+  it('retries an unconfirmed SOS with its original key and GPS fix', async () => {
+    service.reportIncident.and.returnValues(throwError(() => new Error()), of({...incident, incidentId: 42}));
+    await component.sendSOSAlert();
+    await component.sendSOSAlert();
+    const [first, retry] = service.reportIncident.calls.allArgs();
+    expect(first[0].requestKey).toBeTruthy();
+    expect(retry[0]).toEqual(first[0]);
+    expect(location.getCurrentLocation).toHaveBeenCalledTimes(1);
   });
   it('does not submit invented coordinates on GPS denial', async () => {
     location.getCurrentLocation.and.rejectWith(new Error()); await component.sendSOSAlert();
@@ -211,6 +242,12 @@ describe('Stabilization: incident form', () => {
     expect(component.incidentForm.enabled).toBeTrue();
     expect(component.incidentForm.value.address).toBe('A landmark');
     expect(component.submissionError).toContain('could not confirm');
+    const original = service.reportIncident.calls.first().args[0].requestKey;
+    component.onSubmit();
+    expect(service.reportIncident.calls.mostRecent().args[0].requestKey).toBe(original);
+    component.incidentForm.patchValue({address: 'Different incident'});
+    component.onSubmit();
+    expect(service.reportIncident.calls.mostRecent().args[0].requestKey).not.toBe(original);
   });
 
   it('keeps a newly typed address when an older GPS request finishes', async () => {

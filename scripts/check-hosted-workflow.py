@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import sys
 import time
+import uuid
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -52,8 +53,10 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
-def api(path, token=None, body=None, expect=200, method=None):
+def api(path, token=None, body=None, expect=200, method=None, key=None):
     headers = {"Accept": "application/json"}
+    if key:
+        headers["Idempotency-Key"] = key
     if token:
         headers["Authorization"] = "Bearer " + token
     if body is not None:
@@ -103,10 +106,11 @@ def run():
     api("/audit/internal/events", admin, [], expect=403)
     places = api("/locations/places?q=Training%20Square")
     place = next(p for p in places if p["address"] == "Training Square, Bengaluru (demo)")
-    receipt = api("/incidents/create", body={"type": "FIRE", "incidentLocation": {
-        "address": place["address"]}}, expect=201)
+    key = str(uuid.uuid4())
+    report = {"type": "FIRE", "incidentLocation": {"address": place["address"]}}
+    receipt = api("/incidents/create", body=report, key=key, expect=201)
     ident = receipt["incidentId"]
-    print(f"Created synthetic incident {ident}; writes are never automatically retried.", flush=True)
+    print(f"Created synthetic incident {ident}.", flush=True)
     case = f"/responders/dispatch/cases/{ident}"
 
     def action(name, detail, **extra):
@@ -114,9 +118,14 @@ def run():
                    "reason": "Synthetic hosted end-to-end drill", **extra})
 
     try:
+        replay = api("/incidents/create", body=report, key=key, expect=201)
+        check(replay["incidentId"] == ident, "Retry produced a second incident")
+        api("/incidents/create", body={**report, "type": "SOS_REQUEST", "incidentLocation": {"latitude": 12, "longitude": 77}},
+            key=key, expect=409)
+        print("PASS: replay returned the same receipt and conflicting reuse was rejected.")
         api(f"/incidents/{ident}/verified-place/{place['id']}", admin, method="PUT", expect=204)
         for _ in range(12):
-            if any(c["incidentId"] == ident for c in api("/responders/dispatch/cases", admin)):
+            if any(c["incidentId"] == ident and c["locationId"] > 0 for c in api("/responders/dispatch/cases", admin)):
                 break
             time.sleep(2)
         detail = api(case, admin)

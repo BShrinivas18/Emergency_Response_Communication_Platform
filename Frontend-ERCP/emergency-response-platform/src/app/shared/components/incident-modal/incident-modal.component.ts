@@ -21,6 +21,7 @@ import { Incident, IncidentType } from '../../models/incident.model';
 export class IncidentReportModalComponent {
   readonly types = Object.values(IncidentType).filter(type => type !== IncidentType.SOS_REQUEST);
   readonly incidentForm;
+  private lastAttempt?: {payload: string; key: string};
   receipt?: Incident;
   locationPending = false;
   locationMessage = '';
@@ -115,8 +116,10 @@ export class IncidentReportModalComponent {
     this.submissionError = '';
     this.incidentForm.disable();
     const location = {...this.point, address: address.trim() || undefined};
+    const payload = JSON.stringify([type, location, victimName.trim(), victimContact.trim()]);
+    if (this.lastAttempt?.payload !== payload) this.lastAttempt = {payload, key: crypto.randomUUID()};
     this.emergencyService.reportIncident({
-      incidentId: 0, type, status: 'NEW', responderIds: [],
+      requestKey: this.lastAttempt.key, incidentId: 0, type, status: 'NEW', responderIds: [],
       incidentLocation: location, victimLocation: location,
       victimName: victimName.trim(), victimContact: victimContact.trim()
     }).pipe(finalize(() => {

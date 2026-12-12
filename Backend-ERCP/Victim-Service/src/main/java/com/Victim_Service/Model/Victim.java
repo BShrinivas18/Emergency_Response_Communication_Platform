@@ -17,4 +17,6 @@ public class Victim {
     private String name;
     private String contactInfo;
     private Integer locationId;
+    @Column(unique = true)
+    private Integer sourceIncidentId;
 }
