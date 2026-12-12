@@ -1,6 +1,6 @@
 # Test the emergency response platform in GitHub Codespaces
 
-Open the branch's Codespace and select **Ports → 4200 → Open in Browser**. The private preview uses your GitHub session. The Angular application, API gateway, service registry, six domain services and PostgreSQL run in the same Codespace. Browser API calls use the preview's `/api/` path.
+Open the branch's Codespace and select **Ports → 4200 → Open in Browser**. The private preview uses your GitHub session. Angular, the five backend services and PostgreSQL run in the same Codespace. Browser API calls use the preview's `/api/` path. [Service flow and low-level design](../README.md)
 
 The dev container runs `bash scripts/codespace-start.sh` on start. Run the same command at the repository root to resume an existing workspace or retry startup. The first build installs the locked Node dependencies, builds all Java services with Java 21 and prepares PostgreSQL 17 with PostGIS, pgvector and pg_trgm. Subsequent starts reuse the artifacts for the same commit. Build and service logs are under `.local-run/codespace/`. Open the preview after the startup script prints `Ready`.
 

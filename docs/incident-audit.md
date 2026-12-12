@@ -16,20 +16,9 @@ The intake database holds the committed receipt. The dispatch database writes it
 
 Existing incident receipts and dispatch events are imported with their original timestamps. Historical records show the facts their source retained. Older location approvals, priorities or duplicate targets cannot be reconstructed from absent evidence. Simulator reports are excluded. Existing free-text log records remain available through the legacy read API.
 
-## Service review
+## Where Audit runs
 
-| Service | Role in the application |
-| --- | --- |
-| Gateway | Staff authentication, role and responder ownership checks, public API routing |
-| Incident | Public intake, receipt, address confirmation and dispatch handoff |
-| Responder | Crew availability, proximity assignment, offers and case transitions |
-| Location | Written-address matching, verified places and PostGIS distances |
-| Victim | Optional person/contact data supplied with an incident. It is required when this feature is used |
-| Audit | Independent append-only history, filters and admin dashboard |
-| Standalone User | Legacy API. Staff accounts belong to the gateway. The core startup and warm-up commands omit this service |
-| Eureka | Discovery in local and Codespace launches. Hosted services use explicit URLs |
-
-The six core hosted applications use the existing free infrastructure. The audit deployment reuses the Render resource `ercp-log`, the `ercp_log` database and port 8084 for local launches. The legacy User resource and database are retained. During a Codespace upgrade, stop the old stack before starting the renamed service on the same port.
+Audit is one of the five backend services. It uses the Render resource `ercp-log`, the `ercp_log` database and local port 8084. Intake and Dispatch publish the events shown here. The Gateway authorizes access to the admin timeline. [Service flow and low-level design](../README.md)
 
 India's nationwide emergency number is **112**. The testing application accepts fictional reports. The **Call 112** link opens the device dialler. [Ministry of Home Affairs](https://www.mha.gov.in/emergency-response-support-system-erss)
 
