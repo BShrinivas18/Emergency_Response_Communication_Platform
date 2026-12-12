@@ -169,6 +169,20 @@ Provider references, checked December 2026:
 [Neon plans](https://neon.com/docs/introduction/plans),
 [Vercel Hobby](https://vercel.com/docs/plans/hobby).
 
+## Five-service cutover on December 13, 2026
+
+The hosted drill closed case **7** before suspension and case **8** after Render
+suspended `ercp-location` and `ercp-user`. Both are synthetic fire reports on
+the testing site. Retrying each report returned its original receipt. Address
+verification, callback delivery, dispatcher triage, the nearest eligible crew's
+offer and acceptance, arrival, closure and crew release all passed. Each case
+has 18 central audit records. The admin-only contact-profile form also passed
+through the gateway with both old services suspended.
+
+The local regression passed 72 backend tests and 29 frontend tests. All five
+local backends returned `UP`. The gateway served sign-in, address search, both
+operational boards, the audit journal and contact-profile creation.
+
 ## Validation on December 11, 2026
 
 - All backend modules compiled with Java 21. The unit regression selection
@@ -217,4 +231,5 @@ This tests the hosted API through the Vercel site, with separate dispatcher and
 responder logins. It uses the two synthetic fire crews, checks which one receives
 the offer, follows it to closure and checks the audit actors and release of the
 crew. It refuses to dispatch with non-demo responders present. The command without
-`--warm-only` creates a synthetic incident and retains its audit history.
+`--warm-only` creates a synthetic contact profile and incident and retains the
+incident's audit history.
