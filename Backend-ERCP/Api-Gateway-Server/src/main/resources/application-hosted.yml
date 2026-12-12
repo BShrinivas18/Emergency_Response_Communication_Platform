@@ -11,34 +11,28 @@ spring:
               uri: ${ercp.services.incident-url}
               predicates:
                 - Path=/incidents/**
-              filters:
+              filters: &hosted-service-filters
+                # The gateway reads each upstream response before sending it to the browser.
+                - SetRequestHeader=Accept-Encoding,identity
                 - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
                 - SetRequestHeader=X-ERCP-Interactive-Request,true
             - id: RESPONDER_SERVICE
               uri: ${ercp.services.responder-url}
               predicates:
                 - Path=/responders/**
-              filters:
-                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
-                - SetRequestHeader=X-ERCP-Interactive-Request,true
+              filters: *hosted-service-filters
             - id: LOCATION_SERVICE
               uri: ${ercp.services.location-url}
               predicates:
                 - Path=/locations/**
-              filters:
-                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
-                - SetRequestHeader=X-ERCP-Interactive-Request,true
+              filters: *hosted-service-filters
             - id: VICTIM_SERVICE
               uri: ${ercp.services.victim-url}
               predicates:
                 - Path=/victims/**
-              filters:
-                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
-                - SetRequestHeader=X-ERCP-Interactive-Request,true
+              filters: *hosted-service-filters
             - id: LOG_SERVICE
               uri: ${ercp.services.log-url}
               predicates:
                 - Path=/logs/**
-              filters:
-                - SetRequestHeader=X-ERCP-Service-Token,${ERCP_INTERNAL_TOKEN}
-                - SetRequestHeader=X-ERCP-Interactive-Request,true
+              filters: *hosted-service-filters
