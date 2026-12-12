@@ -1,8 +1,22 @@
 # Free hosted testing
 
-This deployment uses Vercel Hobby for Angular, Render Free for six core Java services and an optional legacy user service,
+This deployment uses Vercel Hobby for Angular, Render Free for five Java processes,
 and Neon Free PostgreSQL 17 in Singapore. It is a testing environment: idle services
 sleep, and dispatch retries may pause. It is unsuitable for operating a real emergency service.
+
+## Service boundaries
+
+| Deployment | Existing Render name | Operations |
+| --- | --- | --- |
+| Gateway | `ercp-gateway` | Login, authorization and public API routing |
+| Intake | `ercp-incident` | Save the receipt and pending work in the same transaction |
+| Dispatch | `ercp-responder` | Responder management, triage, assignments, location CRUD, address search and proximity |
+| Victim | `ercp-victim` | Incident contact information and legacy contact profile creation |
+| Audit | `ercp-log` | Audit journal and legacy log routes |
+
+The website and gateway API keep their URLs. Internal clients of the former location host can use the same paths on Dispatch. The legacy form-encoded `POST /user/create` accepts the same fields on Victim with the internal token, or through the gateway with an admin login. It creates a contact profile in `ercp_user`. Staff accounts still use `POST /register` and `POST /login` on the gateway.
+
+Intake runs independently of Dispatch and Location. A dispatch outage leaves incoming reports queued. The dispatcher still verifies ambiguous locations and completes triage. The platform then offers work to the nearest eligible responder and waits for acceptance.
 
 ## Start a manual test
 
@@ -14,7 +28,7 @@ After a period of inactivity, run this command once from the repository root wit
 python scripts/check-hosted-workflow.py --warm-only
 ```
 
-Wait for all six core services to report `UP`. The local `.local-run/hosted/secrets.json`
+Wait for all five services to report `UP`. The local `.local-run/hosted/secrets.json`
 contains the test admin password. The keys in `.local-run/hosted/demo-responders.json`
 are the six responder usernames. Each entry contains the password and responder ID.
 
@@ -35,7 +49,7 @@ are the six responder usernames. Each entry contains the password and responder 
 
 - Branch: `feature/free-tier-testing`.
 - Render Blueprint: `render.yaml` in the repository root. Every service explicitly uses `plan: free`.
-- Container: `deploy/Dockerfile`, Java 21. The `SERVICE` build argument selects one Maven module.
+- Intake and Dispatch use `deploy/Core.Dockerfile` and select their executable with `ERCP_CORE_ROLE`. Gateway, Victim and Audit use `deploy/Dockerfile` and its `SERVICE` build argument.
 - Hosted settings: `deploy/hosted.properties` and the gateway's `application-hosted.yml`.
 - Vercel root: `Frontend-ERCP/emergency-response-platform`.
 - Vercel build: `npm ci`, then `npm run build`.
@@ -67,12 +81,12 @@ Compute is fixed at 0.25 CU and uses the Free plan's automatic scale to zero.
 | API gateway | `ercp_gateway` | `ercp_gateway_app` |
 | Incidents | `ercp_incident` | `ercp_incident_app` |
 | Responders and dispatch | `ercp_responder` | `ercp_responder_app` |
-| Locations and address search | `ercp_location` | `ercp_location_app` |
+| Dispatch · locations and address search | `ercp_location` | `ercp_location_app` |
 | Victims | `ercp_victim` | `ercp_victim_app` |
 | Audit Service (existing database) | `ercp_log` | `ercp_log_app` |
-| Legacy user service | `ercp_user` | `ercp_user_app` |
+| Victim · legacy contact profiles | `ercp_user` | `ercp_user_app` |
 
-Application logins are scoped to their own database tables and can create their
+Dispatch opens separate connections to the responder and location databases. Victim opens separate connections to the victim and legacy profile databases. The original location and profile IDs and database roles are retained. Application logins are scoped to their own database tables and can create their
 own schema objects. None has `neon_superuser`. The database owner is used only
 for setup. Database credentials are never sent to the frontend.
 
@@ -89,7 +103,7 @@ application deployments. Local/Codespace databases are separate and are not copi
 
 ## Secrets and URLs
 
-Render needs a distinct `SPRING_DATASOURCE_PASSWORD` for each service. The Blueprint
+Render needs a distinct `SPRING_DATASOURCE_PASSWORD` for each primary database. Dispatch also needs `ERCP_LOCATION_POOL_PASSWORD` for the existing location database. Victim needs `ERCP_DIRECTORY_POOL_PASSWORD` for the existing legacy profile database. The Blueprint
 already specifies each database's URL and username. Other service URLs are wired
 with Render's generated `RENDER_EXTERNAL_URL` values.
 
@@ -137,11 +151,10 @@ an incident because an earlier submission timed out; first inspect the admin boa
 Hosted background retries stop ten minutes after the last authenticated request
 forwarded by the gateway. Health probes and peer retries do not extend this window.
 Normal API use resumes work; timers can therefore be delayed while the test
-environment sleeps. Local and Codespace launchers retain continuous workers and
-Eureka discovery.
+environment sleeps. Local and Codespace launchers run continuous workers and use explicit loopback service addresses.
 
 Render grants 750 aggregate free service-hours per workspace per calendar month.
-Six core services running together use six hours of that allowance per hour. The separately provisioned legacy User service also consumes hours whenever awake.
+Five active services running together consume five service-hours per elapsed hour.
 Close dashboard tabs when testing ends, since polling keeps services active.
 Do not configure uptime pings to defeat sleeping. Check Render's included build
 and bandwidth usage; without a payment method, exceeding included usage suspends

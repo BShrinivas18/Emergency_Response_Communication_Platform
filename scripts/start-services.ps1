@@ -1,5 +1,5 @@
 param(
- [string[]]$Services = @('Eureka-Server','Api-Gateway-Server','Incident-Service','Responder-Service','Victim-Service','Location-Service','Audit-Service'),
+ [string[]]$Services = @('Api-Gateway-Server','Incident-Service','Responder-Service','Victim-Service','Audit-Service'),
  [switch]$SkipBuild,
  [ValidatePattern('^ercp(_[a-z0-9]{1,24})?$')][string]$DatabasePrefix = 'ercp',
  [switch]$ErssSimulator,
@@ -30,6 +30,13 @@ $env:SPRING_DATASOURCE_PASSWORD = $secrets.databasePassword
 $env:CORS_ORIGINS = 'http://localhost:4200,http://127.0.0.1:4200'
 $env:SPRING_JPA_SHOW_SQL = 'false'
 $env:EUREKA_CLIENT_SERVICEURL_DEFAULTZONE = 'http://127.0.0.1:8761/eureka/'
+$env:EUREKA_CLIENT_ENABLED = 'false'
+$env:SPRING_CLOUD_DISCOVERY_ENABLED = 'false'
+$env:ERCP_SERVICES_INCIDENTURL = 'http://127.0.0.1:8080'
+$env:ERCP_SERVICES_RESPONDERURL = 'http://127.0.0.1:8081'
+$env:ERCP_SERVICES_LOCATIONURL = $env:ERCP_SERVICES_RESPONDERURL
+$env:ERCP_SERVICES_VICTIMURL = 'http://127.0.0.1:8082'
+$env:ERCP_SERVICES_AUDITURL = 'http://127.0.0.1:8084'
 $definitions = @{
  'Eureka-Server'=@(8761,''); 'Api-Gateway-Server'=@(8888,'gateway');
  'Incident-Service'=@(8080,'incident'); 'Responder-Service'=@(8081,'responder');
@@ -51,6 +58,18 @@ foreach ($service in $Services) {
  if (!$jar) { throw "Package missing for $service; run without -SkipBuild" }
  $env:SERVER_PORT = [string]$config[0]
  $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://127.0.0.1:55432/${DatabasePrefix}_$($config[1])"
+ $env:ERCP_LOCATION_ENABLED = ($service -eq 'Responder-Service').ToString()
+ $env:ERCP_DIRECTORY_ENABLED = ($service -eq 'Victim-Service').ToString()
+ if ($service -eq 'Responder-Service') {
+   $env:ERCP_LOCATION_POOL_JDBCURL = "jdbc:postgresql://127.0.0.1:55432/${DatabasePrefix}_location"
+   $env:ERCP_LOCATION_POOL_USERNAME = 'ercp_dev'
+   $env:ERCP_LOCATION_POOL_PASSWORD = $secrets.databasePassword
+ }
+ if ($service -eq 'Victim-Service') {
+   $env:ERCP_DIRECTORY_POOL_JDBCURL = "jdbc:postgresql://127.0.0.1:55432/${DatabasePrefix}_user"
+   $env:ERCP_DIRECTORY_POOL_USERNAME = 'ercp_dev'
+   $env:ERCP_DIRECTORY_POOL_PASSWORD = $secrets.databasePassword
+ }
  $process = Start-Process -FilePath (Join-Path $env:JAVA_HOME 'bin/java.exe') -ArgumentList @('-Xms32m','-Xmx160m','-XX:MaxMetaspaceSize=160m','-XX:+UseSerialGC','-jar',('"'+$jar.FullName+'"')) -WorkingDirectory $project -WindowStyle Hidden -RedirectStandardOutput (Join-Path $state "$service.log") -RedirectStandardError (Join-Path $state "$service-error.log") -PassThru
  $process.Id | Set-Content (Join-Path $state "$service.pid")
  Write-Output "$service launched: PID $($process.Id), port $($config[0])"

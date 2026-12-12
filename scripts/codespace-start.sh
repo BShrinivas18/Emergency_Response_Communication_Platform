@@ -28,10 +28,10 @@ if [[ -z "${CODESPACE_NAME:-}" && -r /workspaces/.codespaces/shared/environment-
   CODESPACE_NAME=$(python3 -c 'import json; print(json.load(open("/workspaces/.codespaces/shared/environment-variables.json")).get("CODESPACE_NAME", ""))')
 fi
 export CORS_ORIGINS="http://localhost:4200,http://127.0.0.1:4200,https://${CODESPACE_NAME:?}-4200.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
-export SPRING_JPA_SHOW_SQL=false EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://127.0.0.1:8761/eureka/
-export EUREKA_CLIENT_REGISTRY_FETCH_INTERVAL_SECONDS=5 EUREKA_SERVER_USE_READ_ONLY_RESPONSE_CACHE=false
-export SPRING_CLOUD_LOADBALANCER_CACHE_ENABLED=false
-export SERVER_ADDRESS=127.0.0.1 EUREKA_INSTANCE_IP_ADDRESS=127.0.0.1 EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
+export SPRING_JPA_SHOW_SQL=false EUREKA_CLIENT_ENABLED=false SPRING_CLOUD_DISCOVERY_ENABLED=false
+export ERCP_SERVICES_INCIDENTURL=http://127.0.0.1:8080 ERCP_SERVICES_RESPONDERURL=http://127.0.0.1:8081
+export ERCP_SERVICES_LOCATIONURL="$ERCP_SERVICES_RESPONDERURL" ERCP_SERVICES_VICTIMURL=http://127.0.0.1:8082
+export ERCP_SERVICES_AUDITURL=http://127.0.0.1:8084 SERVER_ADDRESS=127.0.0.1
 export ERCP_ERSS_SIMULATOR_ENABLED=false
 db=ercp-spatial-db
 for ((i=0;i<60;i++)); do
@@ -51,16 +51,16 @@ for ((i=0;i<60;i++)); do
   if docker exec "$db" pg_isready -U ercp_dev >/dev/null 2>&1; then break; fi
   sleep 1
 done
-for suffix in gateway incident responder victim location log; do
+for suffix in gateway incident responder victim location log user; do
   if [[ $(docker exec "$db" psql -U ercp_dev -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='ercp_$suffix'") != 1 ]]; then
     docker exec "$db" createdb -U ercp_dev "ercp_$suffix"
   fi
 done
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U ercp_dev -d ercp_location < scripts/sql/address-directory.sql
 
-services=(Eureka-Server Api-Gateway-Server Incident-Service Responder-Service Victim-Service Location-Service Audit-Service)
-ports=(8761 8888 8080 8081 8082 8000 8084)
-databases=(none gateway incident responder victim location log)
+services=(Api-Gateway-Server Incident-Service Responder-Service Victim-Service Audit-Service)
+ports=(8888 8080 8081 8082 8084)
+databases=(gateway incident responder victim log)
 front="$root/Frontend-ERCP/emergency-response-platform"
 revision=$(git rev-parse HEAD)
 if [[ ! -f "$state/built" || $(cat "$state/built") != "$revision" || ! -f "$front/dist/emergency-response-platform/browser/index.html" ]]; then
@@ -90,28 +90,33 @@ start_one() {
   echo $! > "$pidfile"
   printf '%s' "$revision" > "$marker"
 }
-# Retire the previous launcher-owned jar before Audit Service takes port 8084.
-if [[ -f "$state/Log-Service.pid" ]]; then
-  old_pid=$(cat "$state/Log-Service.pid")
+# Stop only obsolete JVMs previously launched from this checkout.
+for old in Log-Service Location-Service Eureka-Server User-Service; do
+  [[ -f "$state/$old.pid" ]] || continue
+  old_pid=$(cat "$state/$old.pid")
   if [[ "$old_pid" =~ ^[0-9]+$ && -r "/proc/$old_pid/cmdline" ]]; then
     while IFS= read -r -d '' arg; do
-      if [[ "$arg" == "$root/Backend-ERCP/Log-Service/target/"*.jar ]]; then
+      if [[ "$arg" == "$root/Backend-ERCP/$old/target/"*.jar ]]; then
         kill "$old_pid"
         for ((i=0; i<60; i++)); do kill -0 "$old_pid" 2>/dev/null || break; sleep 0.5; done
         break
       fi
     done < "/proc/$old_pid/cmdline"
   fi
-fi
+done
 for i in "${!services[@]}"; do
   svc=${services[$i]}
   export SERVER_PORT=${ports[$i]} SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:55432/ercp_${databases[$i]}"
   jars=("$root/Backend-ERCP/$svc/target/"*.jar)
-  health_args=()
-  if [[ "$svc" == Incident-Service || "$svc" == Responder-Service ]]; then
-    health_args+=(--management.endpoint.health.show-details=always)
-  fi
-  start_one "$svc" "${jars[0]}" "$JAVA_HOME/bin/java" -Xms32m -Xmx160m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC -jar "${jars[0]}" "${health_args[@]}"
+  role_env=()
+  case "$svc" in
+    Responder-Service) role_env=(ERCP_LOCATION_ENABLED=true ERCP_LOCATION_POOL_JDBCURL=jdbc:postgresql://127.0.0.1:55432/ercp_location
+                                ERCP_LOCATION_POOL_USERNAME=ercp_dev ERCP_LOCATION_POOL_PASSWORD="$POSTGRES_PASSWORD");;
+    Victim-Service) role_env=(ERCP_DIRECTORY_ENABLED=true ERCP_DIRECTORY_POOL_JDBCURL=jdbc:postgresql://127.0.0.1:55432/ercp_user
+                             ERCP_DIRECTORY_POOL_USERNAME=ercp_dev ERCP_DIRECTORY_POOL_PASSWORD="$POSTGRES_PASSWORD");;
+  esac
+  start_one "$svc" "${jars[0]}" env "${role_env[@]}" "$JAVA_HOME/bin/java" -Xms32m -Xmx160m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC -jar "${jars[0]}"
+
 done
 start_one frontend "$root/scripts/serve-frontend.cjs" node "$root/scripts/serve-frontend.cjs"
 for ((i=0;i<120;i++)); do

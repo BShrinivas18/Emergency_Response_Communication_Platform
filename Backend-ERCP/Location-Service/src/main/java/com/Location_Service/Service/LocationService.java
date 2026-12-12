@@ -4,8 +4,10 @@ import com.Location_Service.DTO.LocationDTO;
 import com.Location_Service.Model.Location;
 import com.Location_Service.Repository.LocationRepository;
 import com.Location_Service.Repository.LocationRepository.ProximityPoint;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,15 +17,22 @@ import java.util.stream.Collectors;
 @Service
 public class LocationService {
 
-    @Autowired
-    private LocationRepository locationRepository;
+    private final LocationRepository locationRepository;
+    private final JdbcTemplate db;
+    private final TransactionTemplate transactions;
 
+    public LocationService(LocationRepository locationRepository, JdbcTemplate db,
+                           PlatformTransactionManager manager) {
+        this.locationRepository = locationRepository;
+        this.db = db;
+        this.transactions = new TransactionTemplate(manager);
+    }
 
-    @Autowired
-    private org.springframework.jdbc.core.JdbcTemplate db;
-
-    @org.springframework.transaction.annotation.Transactional
     public LocationDTO resolvePoint(LocationDTO point) {
+        return transactions.execute(status -> resolveLocked(point));
+    }
+
+    private LocationDTO resolveLocked(LocationDTO point) {
         double lat = point.getLatitude() == 0 ? 0 : point.getLatitude();
         double lon = point.getLongitude() == 0 ? 0 : point.getLongitude();
         db.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {}, lat + "," + lon);
@@ -31,10 +40,6 @@ public class LocationService {
     }
 
     public LocationDTO createLocation(LocationDTO locationDTO) {
-
-
-
-
         Location location = convertToEntity(locationDTO);
         Location savedLocation = locationRepository.save(location);
 

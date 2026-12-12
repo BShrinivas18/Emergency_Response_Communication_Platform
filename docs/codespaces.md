@@ -4,6 +4,8 @@ Open the branch's Codespace and select **Ports → 4200 → Open in Browser**. T
 
 The dev container runs `bash scripts/codespace-start.sh` on start. Run the same command at the repository root to resume an existing workspace or retry startup. The first build installs the locked Node dependencies, builds all Java services with Java 21 and prepares PostgreSQL 17 with PostGIS, pgvector and pg_trgm. Subsequent starts reuse the artifacts for the same commit. Build and service logs are under `.local-run/codespace/`. Open the preview after the startup script prints `Ready`.
 
+The launcher starts five Java processes with explicit loopback routes. The gateway listens on 8888, Intake on 8080, Dispatch and Location on 8081, Victim and the legacy contact profiles on 8082, and Audit on 8084. The browser uses the forwarded frontend port 4200. Existing databases and the PostgreSQL volume keep their original names.
+
 ## Manual walkthrough
 
 Run `python3 scripts/seed-demo-responders.py` once in the running Codespace. This creates six synthetic responders and the verified place **Training Square, Bengaluru (demo)**. Running it again preserves existing credentials. Sign in as `local-admin` using the value after the equals sign printed by:

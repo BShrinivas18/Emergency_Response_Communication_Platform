@@ -75,6 +75,24 @@
 
 	<build>
 		<plugins>
+            <!-- Embed only feature classes. Standalone bootstrap and application settings stay out of the host. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions><execution>
+                    <id>embedded-feature</id><phase>compile</phase><goals><goal>jar</goal></goals>
+                    <configuration>
+                        <classifier>embedded</classifier>
+                        <includes>
+                            <include>com/User_Service/Controller/**</include>
+                            <include>com/User_Service/Enums/**</include>
+                            <include>com/User_Service/Model/**</include>
+                            <include>com/User_Service/Repository/**</include>
+                            <include>com/User_Service/Service/**</include>
+                        </includes>
+                    </configuration>
+                </execution></executions>
+            </plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

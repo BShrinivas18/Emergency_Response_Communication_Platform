@@ -5,32 +5,32 @@ spring:
         webmvc:
           routes:
             - id: INCIDENT_SERVICE
-              uri:
-                lb://incident-service
+              uri: ${ercp.services.incident-url:lb://incident-service}
               predicates:
                 - Path=/incidents/**
 
             - id: LOCATION_SERVICE
-              uri:
-                lb://location-service
+              uri: ${ercp.services.location-url:lb://location-service}
               predicates:
                 - Path=/locations/**
 
+            - id: LEGACY_PROFILE
+              uri: ${ercp.services.victim-url:lb://victim-service}
+              predicates:
+                - Method=POST
+                - Path=/user/create
             - id: VICTIM_SERVICE
-              uri:
-                lb://victim-service
+              uri: ${ercp.services.victim-url:lb://victim-service}
               predicates:
                 - Path=/victims/**
 
             - id: RESPONDER_SERVICE
-              uri:
-                lb://responder-service
+              uri: ${ercp.services.responder-url:lb://responder-service}
               predicates:
                 - Path=/responders/**
 
             - id: AUDIT_SERVICE
-              uri:
-                lb://audit-service
+              uri: ${ercp.services.audit-url:lb://audit-service}
               predicates:
                 - Path=/audit/**,/logs/**
 

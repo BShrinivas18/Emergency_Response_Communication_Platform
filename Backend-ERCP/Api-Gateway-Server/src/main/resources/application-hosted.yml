@@ -26,6 +26,12 @@ spring:
               predicates:
                 - Path=/locations/**
               filters: *hosted-service-filters
+            - id: LEGACY_PROFILE
+              uri: ${ercp.services.victim-url}
+              predicates:
+                - Method=POST
+                - Path=/user/create
+              filters: *hosted-service-filters
             - id: VICTIM_SERVICE
               uri: ${ercp.services.victim-url}
               predicates:

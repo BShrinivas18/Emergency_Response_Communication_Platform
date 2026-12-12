@@ -1,6 +1,6 @@
 # From report to responder
 
-The testing platform accepts reports through the gateway. Incident owns the receipt, Responder owns dispatch cases and unit reservations, and Audit owns the operator timeline. Keeping these processes separate lets a dispatcher continue receiving reports during a responder outage. The change uses the existing PostgreSQL databases and adds no hosted services.
+The testing platform accepts reports through the gateway. Incident owns the receipt, Responder owns dispatch cases and unit reservations, and Audit owns the operator timeline. Keeping these processes separate lets a dispatcher continue receiving reports during a responder outage. The hosted backend has five deployments. Intake and Dispatch use the same core image in separate processes. Location operations run in Dispatch against the existing location database. Gateway, Victim and Audit run independently.
 
 ## Who does what
 

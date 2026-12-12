@@ -4,7 +4,8 @@ WORKDIR /build
 COPY Backend-ERCP/ Backend-ERCP/
 RUN if [ "$SERVICE" = "Log-Service" ]; then SERVICE=Audit-Service; fi \
     && test -n "$SERVICE" && mvn -B -ntp -f Backend-ERCP/pom.xml -pl "$SERVICE" -am -DskipTests package \
-    && cp Backend-ERCP/"$SERVICE"/target/*.jar /service.jar
+    && jar=$(find "Backend-ERCP/$SERVICE/target" -maxdepth 1 -name '*.jar' ! -name '*-embedded.jar') \
+    && cp "$jar" /service.jar
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

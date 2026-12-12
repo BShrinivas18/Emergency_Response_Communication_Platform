@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
+@org.springframework.data.jpa.repository.config.EnableJpaRepositories(basePackageClasses = com.Victim_Service.Repository.VictimRepository.class)
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableFeignClients

@@ -23,7 +23,7 @@ http = build_opener(NoRedirect)
 
 
 def warm_services():
-    services = ("gateway", "incident", "responder", "location", "victim", "log")
+    services = ("gateway", "incident", "responder", "victim", "log")
 
     def wait_for_health(service):
         # An idle Free instance can take several minutes to serve its first request.
@@ -186,7 +186,7 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--warm-only", action="store_true",
-                        help="Wake the six testing services without creating an incident")
+                        help="Wake the five testing services without creating an incident")
     args = parser.parse_args()
     try:
         warm_services()

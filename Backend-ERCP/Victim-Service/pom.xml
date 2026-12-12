@@ -26,6 +26,10 @@
 		<url/>
 	</scm>
 	<dependencies>
+        <dependency>
+            <groupId>com.User-Service</groupId><artifactId>User-Service</artifactId>
+            <version>0.0.1-SNAPSHOT</version><classifier>embedded</classifier>
+        </dependency>
         <dependency><groupId>org.ercp</groupId><artifactId>Hosted-Support</artifactId><version>2.0.0</version></dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

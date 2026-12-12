@@ -6,6 +6,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @org.springframework.scheduling.annotation.EnableScheduling
+@org.springframework.data.jpa.repository.config.EnableJpaRepositories(basePackageClasses = com.Responder_Service.Repository.ResponderRepository.class)
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableFeignClients

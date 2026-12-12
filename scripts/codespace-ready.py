@@ -1,4 +1,4 @@
-"""Check the private preview after Eureka clients have received their registries."""
+"""Check the private preview through the five application processes."""
 import json
 import os
 import sys
@@ -18,17 +18,8 @@ def request(port, path, payload=None, token=None):
 
 
 def ready():
-    expected = {"api-gateway-server", "incident-service", "responder-service", "victim-service",
-                "location-service", "audit-service"}
-    registrations = request(8761, "/eureka/apps")["applications"]["application"]
-    up = {app["name"].lower() for app in registrations if any(i["status"] == "UP" for i in app["instance"])}
-    if not expected.issubset(up):
-        return False
-    for port in (8080, 8081):
-        health = request(port, "/actuator/health")
-        discovery = health["components"]["discoveryComposite"]["components"]["discoveryClient"]
-        services = {name.lower() for name in discovery["details"]["services"]}
-        if health["status"] != "UP" or not expected.issubset(services):
+    for port in (8888, 8080, 8081, 8082, 8084):
+        if request(port, "/actuator/health")["status"] != "UP":
             return False
     request(4200, "/api/locations/places?q=Readiness")
     login = request(4200, "/api/login", {"username": os.environ["ERCP_LOCAL_ADMIN_USERNAME"],
