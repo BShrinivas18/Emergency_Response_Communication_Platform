@@ -59,6 +59,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/", "/actuator/health", "/locations/places").permitAll()
                         .requestMatchers(HttpMethod.POST, "/login", "/incidents/create", "/incidents/erss-simulator").permitAll()
                         .requestMatchers("/register").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/audit/**").hasRole("ADMIN")
+                        .requestMatchers("/audit/**").denyAll()
                         .requestMatchers(HttpMethod.GET, "/user/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/responders/{id}/history").access((auth, context) ->
                             new org.springframework.security.authorization.AuthorizationDecision(responderAccess.owns(auth.get(), context.getVariables().get("id"))))

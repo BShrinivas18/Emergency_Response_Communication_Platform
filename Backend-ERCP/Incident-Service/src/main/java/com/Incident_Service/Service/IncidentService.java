@@ -4,7 +4,7 @@ import com.Incident_Service.Dto.*;
 import com.Incident_Service.Enums.IncidentStatus;
 import com.Incident_Service.Enums.IncidentType;
 import com.Incident_Service.FeignClient.LocationServiceClient;
-import com.Incident_Service.FeignClient.LogServiceClient;
+import com.Incident_Service.FeignClient.AuditServiceClient;
 import com.Incident_Service.FeignClient.ResponderServiceClient;
 import com.Incident_Service.FeignClient.VictimServiceClient;
 import com.Incident_Service.Model.ErssHandoff;
@@ -32,7 +32,7 @@ public class IncidentService {
     private final LocationServiceClient locationServiceClient;
     private final ResponderServiceClient responderServiceClient;
     private final VictimServiceClient victimServiceClient;
-    private final LogServiceClient logServiceClient;
+    private final AuditServiceClient auditServiceClient;
 
 
     @Autowired
@@ -41,14 +41,14 @@ public class IncidentService {
             LocationServiceClient locationServiceClient,
             ResponderServiceClient responderServiceClient,
             VictimServiceClient victimServiceClient,
-            LogServiceClient logServiceClient
+            AuditServiceClient auditServiceClient
     )
     {
         this.incidentRepository = incidentRepository;
         this.locationServiceClient = locationServiceClient;
         this.responderServiceClient = responderServiceClient;
         this.victimServiceClient = victimServiceClient;
-        this.logServiceClient = logServiceClient;
+        this.auditServiceClient = auditServiceClient;
     }
 
 
@@ -146,7 +146,7 @@ public class IncidentService {
         log.setStatusUpdate("Incident stored; responder assignment unconfirmed");
         log.setTimestamp(LocalDateTime.now());
         log.setIncidentId(incident.getIncidentId());
-        logServiceClient.createLog(log);
+        auditServiceClient.createLog(log);
     }
 
     public Optional<DispatchContext> getDispatchContext(int id) {
@@ -256,14 +256,14 @@ public class IncidentService {
         return withReportedAddress(locationServiceClient.getLocationById(incident.getLocationId()), incident);
     }
 
-    public void confirmPlace(int incidentId, int placeId) {
+    public void confirmPlace(int incidentId, int placeId, String actor) {
         Incident incident = incidentRepository.findById(incidentId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (incident.getErssHandoff() != null || incident.getStatus() != IncidentStatus.NEW)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Incident cannot be assigned");
         LocationDTO place = locationServiceClient.getVerifiedPlace(placeId);
         LocationDTO location = determineLocation(place);
         if (incident.getLocationId() != location.getLocationId()
-                && incidentRepository.confirmPending(incidentId, location.getLocationId(), IncidentStatus.NEW) != 1)
+                && incidentRepository.confirmPending(incidentId, location.getLocationId(), IncidentStatus.NEW, java.time.Instant.now(), actor) != 1)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Incident location changed");
         incident.setLocationId(location.getLocationId());
         registerDispatch(incident,location);

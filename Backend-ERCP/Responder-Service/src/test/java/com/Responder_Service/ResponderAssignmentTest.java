@@ -7,7 +7,7 @@ import com.Responder_Service.Enums.IncidentType;
 import com.Responder_Service.Enums.ResponderType;
 import com.Responder_Service.FeignClient.IncidentServiceClient;
 import com.Responder_Service.FeignClient.LocationServiceClient;
-import com.Responder_Service.FeignClient.LogServiceClient;
+import com.Responder_Service.FeignClient.AuditServiceClient;
 import com.Responder_Service.Repository.ResponderEventRepository;
 import com.Responder_Service.Repository.ResponderRepository;
 import com.Responder_Service.Repository.ResponderRepository.AssignmentCandidate;
@@ -36,7 +36,7 @@ class ResponderAssignmentTest {
     @Mock ResponderEventRepository events;
     @Mock LocationServiceClient locations;
     @Mock IncidentServiceClient incidents;
-    @Mock LogServiceClient logs;
+    @Mock AuditServiceClient logs;
     @Mock JdbcTemplate jdbc;
     @InjectMocks ResponderService service;
 

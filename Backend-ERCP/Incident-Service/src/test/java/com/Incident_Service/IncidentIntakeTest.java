@@ -16,7 +16,7 @@ class IncidentIntakeTest {
     LocationServiceClient locations = mock(LocationServiceClient.class);
     ResponderServiceClient responders = mock(ResponderServiceClient.class);
     VictimServiceClient victims = mock(VictimServiceClient.class);
-    LogServiceClient logs = mock(LogServiceClient.class);
+    AuditServiceClient logs = mock(AuditServiceClient.class);
     IncidentService service = new IncidentService(repository, locations, responders, victims, logs);
     IncidentDTO request;
     @BeforeEach void setup() {

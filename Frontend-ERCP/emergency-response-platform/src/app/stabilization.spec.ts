@@ -23,6 +23,32 @@ const incident: Incident = {incidentId: 0, type: IncidentType.SOS_REQUEST, statu
   victimName: '', victimContact: '', responderIds: [],
   incidentLocation: {latitude: 12, longitude: 77}, victimLocation: {latitude: 12, longitude: 77}};
 
+describe('Incident audit dashboard', () => {
+  it('shows recorded events in IST and filters by incident and stage', async () => {
+    const {AuditComponent} = await import('./modules/admin/audit/audit.component');
+    TestBed.configureTestingModule({imports: [AuditComponent], providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const fixture = TestBed.createComponent(AuditComponent);
+    const http = TestBed.inject(HttpTestingController);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    http.expectOne(API_ORIGIN + '/audit/events').flush({
+      stages: [{stage:'RESPONSE', label:'Field response', description:'Unit movements', count:1}],
+      events: [{id:9, incidentId:7, occurredAt:'2026-12-12T00:00:00Z', stage:'RESPONSE', state:'ON_SCENE',
+        actor:'demo-engine-01', origin:'RESPONDER', reason:'Training drill', previousState:'EN_ROUTE', slotId:2, responderId:1}],
+      nextCursor:null
+    });
+    fixture.detectChanges();
+    expect(view.textContent).toContain('On scene');
+    expect(view.textContent).toContain('05:30:00');
+    fixture.componentInstance.filter(7, 'RESPONSE');
+    http.expectOne(req => req.params.get('incidentId') === '7' && req.params.get('stage') === 'RESPONSE')
+      .flush({stages:[], events:[], nextCursor:null});
+    fixture.detectChanges();
+    expect(view.textContent).toContain('No recorded events');
+    http.verify();
+  });
+});
+
 describe('ERSS simulator', () => {
   it('keeps the real call option and retries the same fictional report until receipt', async () => {
     TestBed.configureTestingModule({

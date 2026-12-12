@@ -2,7 +2,8 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 ARG SERVICE
 WORKDIR /build
 COPY Backend-ERCP/ Backend-ERCP/
-RUN test -n "$SERVICE" && mvn -B -ntp -f Backend-ERCP/pom.xml -pl "$SERVICE" -am -DskipTests package \
+RUN if [ "$SERVICE" = "Log-Service" ]; then SERVICE=Audit-Service; fi \
+    && test -n "$SERVICE" && mvn -B -ntp -f Backend-ERCP/pom.xml -pl "$SERVICE" -am -DskipTests package \
     && cp Backend-ERCP/"$SERVICE"/target/*.jar /service.jar
 
 FROM eclipse-temurin:21-jre

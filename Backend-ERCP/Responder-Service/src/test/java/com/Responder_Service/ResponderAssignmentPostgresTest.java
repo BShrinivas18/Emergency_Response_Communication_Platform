@@ -8,7 +8,7 @@ import com.Responder_Service.Enums.ResponderStatus;
 import com.Responder_Service.Enums.ResponderType;
 import com.Responder_Service.FeignClient.IncidentServiceClient;
 import com.Responder_Service.FeignClient.LocationServiceClient;
-import com.Responder_Service.FeignClient.LogServiceClient;
+import com.Responder_Service.FeignClient.AuditServiceClient;
 import com.Responder_Service.Model.Responder;
 import com.Responder_Service.Repository.ResponderEventRepository;
 import com.Responder_Service.Repository.ResponderRepository;
@@ -43,7 +43,7 @@ class ResponderAssignmentPostgresTest {
     @Autowired JdbcTemplate jdbc;
     @MockitoBean LocationServiceClient locations;
     @MockitoBean IncidentServiceClient incidents;
-    @MockitoBean LogServiceClient logs;
+    @MockitoBean AuditServiceClient logs;
 
     @Test void claimsAreAtomicAndOneIncidentCannotGetTwoPrimaryAssignments() throws Exception {
         String namePrefix = "dispatch-test-" + UUID.randomUUID();

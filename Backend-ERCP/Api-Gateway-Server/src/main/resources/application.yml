@@ -28,11 +28,11 @@ spring:
               predicates:
                 - Path=/responders/**
 
-            - id: LOG_SERVICE
+            - id: AUDIT_SERVICE
               uri:
-                lb://log-service
+                lb://audit-service
               predicates:
-                - Path=/logs/**
+                - Path=/audit/**,/logs/**
 
 
 eureka:

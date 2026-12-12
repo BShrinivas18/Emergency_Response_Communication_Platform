@@ -118,6 +118,13 @@ class SecurityBoundaryTest {
         mvc.perform(post("/incidents/erss-simulator/1")).andExpect(status().isUnauthorized());
         verifyNoInteractions(jwt);
     }
+    @Test void journalIsAdminReadOnlyAndIngestionIsInternal() throws Exception {
+        mvc.perform(get("/audit/events")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/audit/events").with(user("crew").roles("RESPONDER"))).andExpect(status().isForbidden());
+        mvc.perform(get("/audit/events").with(user("staff").roles("ADMIN"))).andExpect(status().isNotFound());
+        mvc.perform(post("/audit/internal/events").with(user("staff").roles("ADMIN"))).andExpect(status().isForbidden());
+    }
+
     @Test void dispatchContextAndBatchLocationsAreServiceInternal() throws Exception {
         mvc.perform(get("/incidents/42/dispatch-context").with(user("admin").roles("ADMIN")))
             .andExpect(status().isForbidden());

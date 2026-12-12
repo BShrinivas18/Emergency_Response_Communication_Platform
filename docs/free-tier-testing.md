@@ -1,6 +1,6 @@
 # Free hosted testing
 
-This deployment uses Vercel Hobby for Angular, Render Free for seven Java services,
+This deployment uses Vercel Hobby for Angular, Render Free for six core Java services and an optional legacy user service,
 and Neon Free PostgreSQL 17 in Singapore. It is a testing environment: idle services
 sleep, and dispatch retries may pause. It is unsuitable for operating a real emergency service.
 
@@ -14,7 +14,7 @@ After a period of inactivity, run this command once from the repository root wit
 python scripts/check-hosted-workflow.py --warm-only
 ```
 
-Wait for all seven services to report `UP`. The local `.local-run/hosted/secrets.json`
+Wait for all six core services to report `UP`. The local `.local-run/hosted/secrets.json`
 contains the test admin password. The keys in `.local-run/hosted/demo-responders.json`
 are the six responder usernames. Each entry contains the password and responder ID.
 
@@ -69,7 +69,7 @@ Compute is fixed at 0.25 CU and uses the Free plan's automatic scale to zero.
 | Responders and dispatch | `ercp_responder` | `ercp_responder_app` |
 | Locations and address search | `ercp_location` | `ercp_location_app` |
 | Victims | `ercp_victim` | `ercp_victim_app` |
-| Audit log | `ercp_log` | `ercp_log_app` |
+| Audit Service (existing database) | `ercp_log` | `ercp_log_app` |
 | Legacy user service | `ercp_user` | `ercp_user_app` |
 
 Application logins are scoped to their own database tables and can create their
@@ -127,7 +127,7 @@ and creates two firefighters plus medical, rescue, hazardous-materials, and poli
 responders. Use the manual walkthrough in [Codespace testing](codespaces.md), with
 the hosted site and `test-admin` account in place of the Codespace preview.
 
-Before a manual test, open each Render service's `/actuator/health` URL and wait
+Before a manual test, open each core Render service's `/actuator/health` URL and wait
 for `{"status":"UP"}`. Waking services concurrently avoids serial cold starts.
 Health indicates that the Java process is running; also verify login, address
 search, and the authenticated dashboard to check database and service routing.
@@ -141,7 +141,7 @@ environment sleeps. Local and Codespace launchers retain continuous workers and
 Eureka discovery.
 
 Render grants 750 aggregate free service-hours per workspace per calendar month.
-Seven services running together use seven hours of that allowance per hour.
+Six core services running together use six hours of that allowance per hour. The separately provisioned legacy User service also consumes hours whenever awake.
 Close dashboard tabs when testing ends, since polling keeps services active.
 Do not configure uptime pings to defeat sleeping. Check Render's included build
 and bandwidth usage; without a payment method, exceeding included usage suspends

@@ -1,5 +1,5 @@
 param(
- [string[]]$Services = @('Eureka-Server','Api-Gateway-Server','Incident-Service','Responder-Service','Victim-Service','Location-Service','Log-Service','User-Service'),
+ [string[]]$Services = @('Eureka-Server','Api-Gateway-Server','Incident-Service','Responder-Service','Victim-Service','Location-Service','Audit-Service'),
  [switch]$SkipBuild,
  [ValidatePattern('^ercp(_[a-z0-9]{1,24})?$')][string]$DatabasePrefix = 'ercp',
  [switch]$ErssSimulator,
@@ -34,7 +34,7 @@ $definitions = @{
  'Eureka-Server'=@(8761,''); 'Api-Gateway-Server'=@(8888,'gateway');
  'Incident-Service'=@(8080,'incident'); 'Responder-Service'=@(8081,'responder');
  'Victim-Service'=@(8082,'victim'); 'Location-Service'=@(8000,'location');
- 'Log-Service'=@(8084,'log'); 'User-Service'=@(8083,'user')
+ 'Audit-Service'=@(8084,'log'); 'User-Service'=@(8083,'user')
 }
 foreach ($service in $Services) {
  $config = $definitions[$service]

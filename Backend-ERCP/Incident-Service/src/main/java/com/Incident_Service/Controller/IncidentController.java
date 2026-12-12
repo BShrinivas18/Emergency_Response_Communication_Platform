@@ -29,8 +29,8 @@ public class IncidentController {
 //    @PreAuthorize("hasRole('USER')")
     @PutMapping("/{id}/verified-place/{placeId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void confirmPlace(@PathVariable int id, @PathVariable int placeId) {
-        incidentService.confirmPlace(id, placeId);
+    public void confirmPlace(@PathVariable int id, @PathVariable int placeId, @RequestHeader("X-ERCP-Actor") String actor) {
+        incidentService.confirmPlace(id, placeId, actor);
     }
 
     @PostMapping("/create")

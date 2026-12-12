@@ -199,6 +199,7 @@ services:
           type: web
           envVarKey: RENDER_EXTERNAL_URL
   - type: web
+    # Keep the existing Render identity and Neon database when upgrading to Audit Service.
     name: ercp-log
     runtime: docker
     plan: free
@@ -212,7 +213,7 @@ services:
     envVars:
       - fromGroup: ercp-testing-shared
       - key: SERVICE
-        value: Log-Service
+        value: Audit-Service
       - key: SPRING_DATASOURCE_URL
         value: jdbc:postgresql://ep-floral-bread-bi7j7k85.c-5.ap-southeast-1.aws.neon.tech:5432/ercp_log?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
       - key: SPRING_DATASOURCE_USERNAME
@@ -225,6 +226,7 @@ services:
           type: web
           envVarKey: RENDER_EXTERNAL_URL
   - type: web
+    # Legacy standalone API, outside the core application and its warm-up checks.
     name: ercp-user
     runtime: docker
     plan: free

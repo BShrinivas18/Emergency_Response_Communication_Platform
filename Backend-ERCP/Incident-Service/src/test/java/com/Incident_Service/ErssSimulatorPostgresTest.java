@@ -2,7 +2,7 @@ package com.Incident_Service;
 
 import com.Incident_Service.Enums.IncidentType;
 import com.Incident_Service.FeignClient.LocationServiceClient;
-import com.Incident_Service.FeignClient.LogServiceClient;
+import com.Incident_Service.FeignClient.AuditServiceClient;
 import com.Incident_Service.FeignClient.ResponderServiceClient;
 import com.Incident_Service.FeignClient.VictimServiceClient;
 import com.Incident_Service.Service.ErssHandoffWorker;
@@ -52,7 +52,7 @@ class ErssSimulatorPostgresTest {
     @MockitoBean LocationServiceClient locations;
     @MockitoBean VictimServiceClient victims;
     @MockitoBean ResponderServiceClient responders;
-    @MockitoBean LogServiceClient logs;
+    @MockitoBean AuditServiceClient logs;
 
     @Test void concurrentLandmarkOnlyReportsReuseTheCommittedReceipt() throws Exception {
         UUID key = UUID.randomUUID();

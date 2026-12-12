@@ -23,8 +23,8 @@ public interface IncidentRepository extends JpaRepository<Incident,Integer> {
 
     @org.springframework.transaction.annotation.Transactional
     @org.springframework.data.jpa.repository.Modifying
-    @Query("update Incident i set i.locationId = :location, i.dispatchSynced=false where i.incidentId = :id and i.locationId = 0 and i.status = :status and i.erssHandoff.state is null")
-    int confirmPending(int id, int location, IncidentStatus status);
+    @Query("update Incident i set i.locationId=:location, i.dispatchSynced=false, i.placeVerifiedAt=:at, i.placeVerifiedBy=:actor where i.incidentId=:id and i.locationId=0 and i.status=:status and i.erssHandoff.state is null")
+    int confirmPending(int id, int location, IncidentStatus status, java.time.Instant at, String actor);
 
     @Query(value = """
             SELECT * FROM incidents

@@ -12,7 +12,7 @@
     <module>Eureka-Server</module>
     <module>Incident-Service</module>
     <module>Location-Service</module>
-    <module>Log-Service</module>
+    <module>Audit-Service</module>
     <module>Responder-Service</module>
     <module>User-Service</module>
     <module>Victim-Service</module>

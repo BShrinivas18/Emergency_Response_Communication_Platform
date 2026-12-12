@@ -51,16 +51,16 @@ for ((i=0;i<60;i++)); do
   if docker exec "$db" pg_isready -U ercp_dev >/dev/null 2>&1; then break; fi
   sleep 1
 done
-for suffix in gateway incident responder victim location log user; do
+for suffix in gateway incident responder victim location log; do
   if [[ $(docker exec "$db" psql -U ercp_dev -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='ercp_$suffix'") != 1 ]]; then
     docker exec "$db" createdb -U ercp_dev "ercp_$suffix"
   fi
 done
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U ercp_dev -d ercp_location < scripts/sql/address-directory.sql
 
-services=(Eureka-Server Api-Gateway-Server Incident-Service Responder-Service Victim-Service Location-Service Log-Service User-Service)
-ports=(8761 8888 8080 8081 8082 8000 8084 8083)
-databases=(none gateway incident responder victim location log user)
+services=(Eureka-Server Api-Gateway-Server Incident-Service Responder-Service Victim-Service Location-Service Audit-Service)
+ports=(8761 8888 8080 8081 8082 8000 8084)
+databases=(none gateway incident responder victim location log)
 front="$root/Frontend-ERCP/emergency-response-platform"
 revision=$(git rev-parse HEAD)
 if [[ ! -f "$state/built" || $(cat "$state/built") != "$revision" || ! -f "$front/dist/emergency-response-platform/browser/index.html" ]]; then
@@ -90,6 +90,19 @@ start_one() {
   echo $! > "$pidfile"
   printf '%s' "$revision" > "$marker"
 }
+# Retire the previous launcher-owned jar before Audit Service takes port 8084.
+if [[ -f "$state/Log-Service.pid" ]]; then
+  old_pid=$(cat "$state/Log-Service.pid")
+  if [[ "$old_pid" =~ ^[0-9]+$ && -r "/proc/$old_pid/cmdline" ]]; then
+    while IFS= read -r -d '' arg; do
+      if [[ "$arg" == "$root/Backend-ERCP/Log-Service/target/"*.jar ]]; then
+        kill "$old_pid"
+        for ((i=0; i<60; i++)); do kill -0 "$old_pid" 2>/dev/null || break; sleep 0.5; done
+        break
+      fi
+    done < "/proc/$old_pid/cmdline"
+  fi
+fi
 for i in "${!services[@]}"; do
   svc=${services[$i]}
   export SERVER_PORT=${ports[$i]} SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:55432/ercp_${databases[$i]}"

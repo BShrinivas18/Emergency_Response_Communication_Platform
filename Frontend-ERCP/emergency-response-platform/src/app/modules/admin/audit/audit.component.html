@@ -1,0 +1,65 @@
+<header class="ops-heading">
+  <div><h1>Incident audit</h1><p>Follow the decisions and field updates recorded for each incident.</p></div>
+  <button type="button" class="quiet" (click)="refresh()">Refresh records</button>
+</header>
+
+<form #lookup="ngForm" (ngSubmit)="lookup.valid && filter(incidentInput, current.stage)" class="lookup">
+  <label for="audit-incident">Incident ID</label>
+  <div class="lookup-row">
+    <input id="audit-incident" name="incident" type="number" min="1" max="2147483647" step="1"
+           [(ngModel)]="incidentInput" placeholder="All incidents">
+    <button type="submit" class="apply" [disabled]="lookup.invalid">Apply</button>
+    @if (current.incidentId !== null) {<button type="button" class="quiet" (click)="filter(null, current.stage)">Show all incidents</button>}
+  </div>
+</form>
+
+@if (view | async; as v) {
+  @if (v.page; as page) {
+    <section aria-label="Audit stage filters" class="stage-panel">
+      <div class="section-title"><h2>Audit points</h2><button class="text-action" type="button"
+        [attr.aria-pressed]="!current.stage" (click)="filter(current.incidentId, '')">All stages · {{v.total}}</button></div>
+      <div class="stages">
+        @for (s of page.stages; track s.stage) {
+          <button type="button" class="stage" [class.exception]="s.stage === 'EXCEPTION'"
+                  [attr.aria-pressed]="current.stage === s.stage" [title]="s.description"
+                  (click)="filter(current.incidentId, s.stage)">
+            <span>{{s.label}}</span><strong>{{s.count}}</strong>
+          </button>
+        }
+      </div>
+      @for (s of page.stages; track s.stage) {
+        @if (s.stage === current.stage) {<p class="stage-note">{{s.description}}</p>}
+      }
+    </section>
+    <section class="journal" aria-label="Recorded events">
+      <div class="section-title"><h2>{{current.incidentId ? 'Incident #' + current.incidentId : 'All incidents'}}</h2>
+        <span>Newest first · IST</span></div>
+      @for (e of page.events; track e.id) {
+        <article class="entry">
+          <time [attr.datetime]="e.occurredAt"><b>{{e.occurredAt | date:'HH:mm:ss':'+0530'}}</b>{{e.occurredAt | date:'dd MMM y':'+0530'}}</time>
+          <div class="event" [class.exception]="e.stage === 'EXCEPTION'">
+            <div class="event-head"><h3>{{label(e.state)}}</h3>
+              <button type="button" class="text-action" (click)="filter(e.incidentId, '')">#{{e.incidentId}}</button></div>
+            <p>{{e.reason}}</p>
+            <div class="meta"><span>{{e.actor}}</span><span>{{e.origin}}</span>
+              @if (e.responderId) {<span>Responder #{{e.responderId}}</span>}
+              @if (e.slotId) {<span>Slot #{{e.slotId}}</span>}
+            </div>
+            @if (e.correlationId) {<details><summary>Event details</summary>
+              @if (e.previousState) {<div>Previous state · {{label(e.previousState)}}</div>}
+              <div>Correlation ID · <code>{{e.correlationId}}</code></div>
+            </details>}
+          </div>
+        </article>
+      } @empty {
+        <p role="status" class="empty">No recorded events match this view. New events appear after the source service delivers them.</p>
+      }
+      @if (canGoBack || page.nextCursor) {<nav aria-label="Audit history pages" class="pages">
+        <button type="button" class="quiet" [disabled]="!canGoBack" (click)="newer()">Newer events</button>
+        <button type="button" class="quiet" [disabled]="page.nextCursor === null" (click)="older(page.nextCursor!)">Older events</button>
+      </nav>}
+    </section>
+  } @else if (v.error) {
+    <p role="alert" class="empty">{{v.error}} <button class="text-action" (click)="refresh()">Try again</button></p>
+  } @else {<p role="status" class="empty">Loading audit records…</p>}
+}

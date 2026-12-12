@@ -20,6 +20,7 @@ public class DispatchService {
     public record Slot(long id, int incidentId, String capability, String state, Integer responderId, long version, Instant expiresAt) {}
     public record Audit(String actor, String origin, String reason, UUID correlationId) {
         static Audit system(String reason) { return new Audit("SYSTEM","DISPATCH",reason,UUID.randomUUID()); }
+        Audit withDetail(String detail) { return new Audit(actor,origin,detail + ". " + reason,correlationId); }
     }
     public record Command(String action, String capability, String priority, Integer count, String reason, Integer originalId, Long revision) {}
     public record Reply(String action, long version, String reason) {}
@@ -145,12 +146,13 @@ public class DispatchService {
                 }
                 for(int i=0;i<count;i++){
                     long slot=db.queryForObject("insert into dispatch_slots(incident_id,capability) values(?,?) returning id",Long.class,id,required.name());
-                    event(id,slot,null,null,"RESOURCE_REQUESTED",a);
+                    event(id,slot,null,null,"RESOURCE_REQUESTED",a.withDetail(required.name()+" requested at "+cmd.priority()+" priority"));
                 }
                 allocate(id,a);
             }
             case "RETRY" -> {
                 if(TERMINAL.contains(c.stage())) throw conflict("Case is terminal");
+                event(id,null,null,c.stage(),"RETRY_REQUESTED",a);
                 db.update("update dispatch_slots set next_attempt=now() where incident_id=? and state='WAITING'",id);
                 allocate(id,a);
             }
@@ -160,7 +162,7 @@ public class DispatchService {
                 if(original.duplicateOf()!=null || db.queryForObject("select count(*) from dispatch_cases where duplicate_of=?",Integer.class,id)>0)
                     throw conflict("Choose the original incident directly");
                 db.update("update dispatch_cases set duplicate_of=? where incident_id=?",cmd.originalId(),id);
-                event(id,null,null,c.stage(),"DUPLICATE_LINKED",a);
+                event(id,null,null,c.stage(),"DUPLICATE_LINKED",a.withDetail("Linked to incident #"+cmd.originalId()));
             }
             case "CANCEL","RESOLVE","CLOSE" -> {
                 String next=switch(cmd.action()){case "CLOSE"->"CLOSED";case "RESOLVE"->"RESOLVED";default->"CANCELLED";};
@@ -214,7 +216,7 @@ public class DispatchService {
             if(reserved==0) continue;
             db.update("insert into dispatch_attempts values(?,?)",s.id(),who);
             db.update("update dispatch_slots set state='OFFERED',responder_id=?,version=version+1,expires_at=clock_timestamp()+(? * interval '1 second'),next_attempt=null where id=?",who,offerSeconds,s.id());
-            event(c.incidentId(),s.id(),who,"WAITING","OFFERED",a);
+            event(c.incidentId(),s.id(),who,"WAITING","OFFERED",a.withDetail("Nearest eligible "+s.capability()+" selected"));
             return;
         }
         db.update("update dispatch_slots set next_attempt=now()+interval '30 seconds' where id=?",s.id());

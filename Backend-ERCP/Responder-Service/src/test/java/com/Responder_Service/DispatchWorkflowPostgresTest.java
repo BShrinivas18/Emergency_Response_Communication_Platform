@@ -31,7 +31,7 @@ class DispatchWorkflowPostgresTest {
     @Autowired JdbcTemplate db;
     @MockitoBean LocationServiceClient locations;
     @MockitoBean IncidentServiceClient incidents;
-    @MockitoBean LogServiceClient logs;
+    @MockitoBean AuditServiceClient logs;
     final List<Integer> cases=new ArrayList<>(), responders=new ArrayList<>();
     final int base=ThreadLocalRandom.current().nextInt(100000000,900000000);
 

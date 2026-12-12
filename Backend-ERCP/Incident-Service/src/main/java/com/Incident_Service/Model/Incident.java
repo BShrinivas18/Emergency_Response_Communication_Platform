@@ -26,6 +26,14 @@ public class Incident {
     private Integer victimId;
     private String reportedAddress;
     private Boolean dispatchSynced;
+    @Column(insertable = false, updatable = false)
+    private Boolean receiptAudited;
+    @Column(insertable = false, updatable = false)
+    private java.time.Instant placeVerifiedAt;
+    @Column(insertable = false, updatable = false)
+    private String placeVerifiedBy;
+    @Column(insertable = false, updatable = false)
+    private Boolean verificationAudited;
     @Embedded
     private ErssHandoff erssHandoff;
 }

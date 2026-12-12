@@ -19,7 +19,7 @@ class ResponderHistoryTest {
     @Mock ResponderEventRepository events;
     @Mock IncidentServiceClient incidents;
     @Mock LocationServiceClient locations;
-    @Mock LogServiceClient logs;
+    @Mock AuditServiceClient logs;
     @Mock JdbcTemplate jdbc;
     @InjectMocks ResponderService service;
     Responder responder;

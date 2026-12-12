@@ -1,4 +1,4 @@
-<header class="ops-heading"><div><span class="ops-context">Staff operations</span><h1>Operations overview</h1></div></header>
+<header class="ops-heading"><div><span class="ops-context">Staff operations</span><h1>Operations overview</h1></div><a class="ops-link" routerLink="/admin/audit">View incident audit →</a></header>
 @if (overview | async; as data) {
 <div class="staff-metrics">
   <section class="ops-surface"><h2>Active incidents</h2><strong>{{data.active}}</strong><p>{{data.reviewing}} awaiting triage · {{data.awaiting}} awaiting first acknowledgement</p><a class="ops-link" routerLink="/admin/incident-management">Open incident board →</a></section>

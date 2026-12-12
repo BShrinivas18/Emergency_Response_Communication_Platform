@@ -22,7 +22,7 @@ http = build_opener(NoRedirect)
 
 
 def warm_services():
-    services = ("gateway", "incident", "responder", "location", "victim", "log", "user")
+    services = ("gateway", "incident", "responder", "location", "victim", "log")
 
     def wait_for_health(service):
         # An idle Free instance can take several minutes to serve its first request.
@@ -33,7 +33,7 @@ def warm_services():
                 request = Request(url, headers={"Accept": "application/json"})
                 with build_opener(NoRedirect).open(request, timeout=min(45, remaining)) as response:
                     if json.load(response).get("status") == "UP":
-                        print(f"UP {service}", flush=True)
+                        print(f"UP {'audit' if service == 'log' else service}", flush=True)
                         return
             except HTTPError as error:
                 if error.code not in (429, 502, 503, 504):
@@ -52,13 +52,13 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
-def api(path, token=None, body=None, expect=200):
+def api(path, token=None, body=None, expect=200, method=None):
     headers = {"Accept": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
     if body is not None:
         headers["Content-Type"] = "application/json"
-    request = Request(SITE + "/api" + path, headers=headers,
+    request = Request(SITE + "/api" + path, headers=headers, method=method,
                       data=json.dumps(body).encode() if body is not None else None)
     try:
         response = http.open(request, timeout=100)
@@ -98,10 +98,13 @@ def run():
         api(f"/responders/{ident}/position", staff, {"latitude": lat, "longitude": lon})
         matches[name] = ident, staff
     api("/responders/dispatch/cases", matches[engines[0]][1], expect=403)
+    api("/audit/events", expect=401)
+    api("/audit/events", matches[engines[0]][1], expect=403)
+    api("/audit/internal/events", admin, [], expect=403)
     places = api("/locations/places?q=Training%20Square")
     place = next(p for p in places if p["address"] == "Training Square, Bengaluru (demo)")
     receipt = api("/incidents/create", body={"type": "FIRE", "incidentLocation": {
-        "address": place["address"], "latitude": place["latitude"], "longitude": place["longitude"]}}, expect=201)
+        "address": place["address"]}}, expect=201)
     ident = receipt["incidentId"]
     print(f"Created synthetic incident {ident}; writes are never automatically retried.", flush=True)
     case = f"/responders/dispatch/cases/{ident}"
@@ -111,6 +114,7 @@ def run():
                    "reason": "Synthetic hosted end-to-end drill", **extra})
 
     try:
+        api(f"/incidents/{ident}/verified-place/{place['id']}", admin, method="PUT", expect=204)
         for _ in range(12):
             if any(c["incidentId"] == ident for c in api("/responders/dispatch/cases", admin)):
                 break
@@ -136,7 +140,20 @@ def run():
         actors = {e["actor"] for e in final["events"]}
         check({engines[0], secrets["ERCP_BOOTSTRAP_ADMIN_USERNAME"]} <= actors, "Missing audit actors")
         check(api(f"/responders/{who}", admin)["status"] == "AVAILABLE", "Responder was not released")
-        print(f"PASS: acceptance, travel, arrival, resolution, closure, audit and crew release (case {ident}).")
+        expected = {"REPORT_FILED", "PLACE_VERIFIED", "RECEIVED", "TRIAGE_PENDING", "RESOURCE_REQUESTED", "OFFERED",
+                    "ACCEPTED", "EN_ROUTE", "ON_SCENE", "RESOLVED", "CLOSED"}
+        for _ in range(30):
+            journal = api(f"/audit/events?incidentId={ident}", admin)
+            events = journal["events"]
+            if expected <= {e["state"] for e in events}:
+                break
+            time.sleep(2)
+        check(expected <= {e["state"] for e in events}, "Audit delivery incomplete")
+        check(len(events) == len(final["events"]) + 2, "Missing or duplicate audit entries")
+        check(all(e["incidentId"] == ident for e in events), "Audit filter mixed incidents")
+        check({engines[0], secrets["ERCP_BOOTSTRAP_ADMIN_USERNAME"]} <= {e["actor"] for e in events},
+              "Central journal missing dispatcher or responder identity")
+        print(f"PASS: dispatch, closure, crew release and {len(events)} central audit records (case {ident}).")
     except Exception:
         # Retain history and release any reservation created specifically by this drill.
         try:
@@ -154,7 +171,7 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--warm-only", action="store_true",
-                        help="Wake the seven testing services without creating an incident")
+                        help="Wake the six testing services without creating an incident")
     args = parser.parse_args()
     try:
         warm_services()

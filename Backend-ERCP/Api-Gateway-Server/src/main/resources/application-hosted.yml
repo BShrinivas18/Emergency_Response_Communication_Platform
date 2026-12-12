@@ -31,8 +31,8 @@ spring:
               predicates:
                 - Path=/victims/**
               filters: *hosted-service-filters
-            - id: LOG_SERVICE
-              uri: ${ercp.services.log-url}
+            - id: AUDIT_SERVICE
+              uri: ${ercp.services.audit-url}
               predicates:
-                - Path=/logs/**
+                - Path=/audit/**,/logs/**
               filters: *hosted-service-filters

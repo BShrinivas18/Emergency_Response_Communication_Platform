@@ -19,7 +19,7 @@ def request(port, path, payload=None, token=None):
 
 def ready():
     expected = {"api-gateway-server", "incident-service", "responder-service", "victim-service",
-                "location-service", "log-service", "user-service"}
+                "location-service", "audit-service"}
     registrations = request(8761, "/eureka/apps")["applications"]["application"]
     up = {app["name"].lower() for app in registrations if any(i["status"] == "UP" for i in app["instance"])}
     if not expected.issubset(up):

@@ -10,7 +10,7 @@ import com.Responder_Service.Enums.ResponderStatus;
 import com.Responder_Service.Enums.ResponderType;
 import com.Responder_Service.FeignClient.IncidentServiceClient;
 import com.Responder_Service.FeignClient.LocationServiceClient;
-import com.Responder_Service.FeignClient.LogServiceClient;
+import com.Responder_Service.FeignClient.AuditServiceClient;
 import com.Responder_Service.Model.Responder;
 import com.Responder_Service.Model.ResponderEvent;
 import com.Responder_Service.Repository.ResponderEventRepository;
@@ -48,7 +48,7 @@ public class ResponderService {
     private final ResponderRepository responderRepository;
     private final LocationServiceClient locationServiceClient;
     private final IncidentServiceClient incidentServiceClient;
-    private final LogServiceClient logServiceClient;
+    private final AuditServiceClient auditServiceClient;
     private final JdbcTemplate jdbc;
 
     public List<ResponderEvent> history(Integer id) {
@@ -325,7 +325,7 @@ public class ResponderService {
         entry.setTimestamp(LocalDateTime.now());
         entry.setIncidentId(incidentId);
         try {
-            logServiceClient.createLog(entry);
+            auditServiceClient.createLog(entry);
         } catch (RuntimeException e) {
             log.warn("External log delivery not confirmed for incident {}", incidentId);
         }

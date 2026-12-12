@@ -19,3 +19,5 @@ CREATE TABLE IF NOT EXISTS dispatch_events (
  origin text NOT NULL, reason text NOT NULL, correlation_id uuid NOT NULL, occurred_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX IF NOT EXISTS dispatch_event_case ON dispatch_events(incident_id,id);
+ALTER TABLE dispatch_events ADD COLUMN IF NOT EXISTS audit_delivered boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS dispatch_audit_pending ON dispatch_events(id) WHERE NOT audit_delivered;
