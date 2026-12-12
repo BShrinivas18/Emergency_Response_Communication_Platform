@@ -1,4 +1,6 @@
-"""Exercise the live Vercel → Render → Neon testing deployment using demo crews."""
+"""Exercise the live Vercel, Render and Neon testing deployment using demo crews."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import sys
 import time
@@ -17,6 +19,32 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 http = build_opener(NoRedirect)
+
+
+def warm_services():
+    services = ("gateway", "incident", "responder", "location", "victim", "log", "user")
+
+    def wait_for_health(service):
+        # An idle Free instance can take several minutes to serve its first request.
+        url = f"https://ercp-{service}.onrender.com/actuator/health"
+        deadline = time.monotonic() + 300
+        while (remaining := deadline - time.monotonic()) > 0:
+            try:
+                request = Request(url, headers={"Accept": "application/json"})
+                with build_opener(NoRedirect).open(request, timeout=min(45, remaining)) as response:
+                    if json.load(response).get("status") == "UP":
+                        print(f"UP {service}", flush=True)
+                        return
+            except HTTPError as error:
+                if error.code not in (429, 502, 503, 504):
+                    raise
+            except (OSError, ValueError):
+                pass
+            time.sleep(max(0, min(5, deadline - time.monotonic())))
+        raise RuntimeError(f"{service} did not become healthy within five minutes")
+
+    with ThreadPoolExecutor(max_workers=len(services)) as workers:
+        list(workers.map(wait_for_health, services))
 
 
 def check(condition, message):
@@ -124,7 +152,13 @@ def run():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--warm-only", action="store_true",
+                        help="Wake the seven testing services without creating an incident")
+    args = parser.parse_args()
     try:
-        run()
+        warm_services()
+        if not args.warm_only:
+            run()
     except (OSError, KeyError, StopIteration, ValueError, RuntimeError) as error:
         sys.exit(f"Hosted workflow did not pass: {error}")

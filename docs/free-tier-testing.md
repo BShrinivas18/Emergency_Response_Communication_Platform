@@ -4,6 +4,33 @@ This deployment uses Vercel Hobby for Angular, Render Free for seven Java servic
 and Neon Free PostgreSQL 17 in Singapore. It is a testing environment: idle services
 sleep, and dispatch retries may pause. It is unsuitable for operating a real emergency service.
 
+## Start a manual test
+
+The [testing site](https://ercp-testing.vercel.app) uses the hosted Render services
+and Neon databases. You can use it without starting any local application services.
+After a period of inactivity, run this command once from the repository root with Python 3.
+
+```powershell
+python scripts/check-hosted-workflow.py --warm-only
+```
+
+Wait for all seven services to report `UP`. The local `.local-run/hosted/secrets.json`
+contains the test admin password. The keys in `.local-run/hosted/demo-responders.json`
+are the six responder usernames. Each entry contains the password and responder ID.
+
+1. Open **Report an incident**, choose **Fire**, and enter **Training Square**.
+   Use **Find matching places**, select **Training Square, Bengaluru (demo)**,
+   submit once and keep the incident ID.
+2. Open [Staff sign-in](https://ercp-testing.vercel.app/login) as `test-admin`.
+   Use a separate browser profile or private window for the responder.
+   A crew's confirmed position expires after 12 hours. For a later drill, have
+   each demo firefighter choose **Confirm current response point** before triage.
+3. On the admin dashboard, triage the report for one firefighter. Sign in as the
+   assigned responder and accept the offer within two minutes. Mark the crew
+   en route and then on scene.
+4. Return to the admin dashboard, resolve and close the case, and review its
+   history. The responder should be available again.
+
 ## Deployment configuration
 
 - Branch: `feature/free-tier-testing`.
@@ -24,9 +51,10 @@ the gateway URL, generate the Vercel routing configuration:
 
 Commit the resulting `vercel.json`. `/api/*` is forwarded to the gateway, API
 responses cannot be cached, and Angular routes fall back to `index.html`.
-Set the Vercel project's production branch to this testing branch to give testers
-a stable URL. Every pushed commit then triggers provider deployments. Do not
-enable paid builds, paid instances, or automatic upgrades.
+The current Vercel deployment uses the stable testing URL above. Deploy the testing
+branch to the same project's production target to update that URL. The Render
+Blueprint uses a public-repository import. For backend changes, use **Manual Deploy
+→ Deploy latest commit** on the affected service and verify the live commit.
 
 ## Database layout
 
@@ -90,7 +118,7 @@ secrets in Vercel frontend variables.
 After the backend is awake, provision the six synthetic crews with:
 
 ```powershell
-python scripts/seed-demo-responders.py --hosted --api-url 'https://YOUR-GATEWAY.onrender.com'
+python scripts/seed-demo-responders.py --hosted --api-url 'https://ercp-gateway.onrender.com'
 ```
 
 Use the gateway URL shown by Render. If using the Vercel URL, append `/api`.
@@ -144,21 +172,29 @@ Provider references, checked December 2026:
 - The Render manifest parsed with seven explicitly free services; Maven XML,
   the hosted seeder, and the Vercel configuration script passed syntax checks.
 
-The database-backed context/fixture suite and hosted end-to-end tests are still
-pending. The first local context attempt had no running local database configured;
-the passing unit run explicitly excludes those integration tests. Neon provisioning
-and Vercel project creation do not mean that the application has been deployed.
-The frontend is now deployed at [ercp-testing.vercel.app](https://ercp-testing.vercel.app).
-The landing page and staff sign-in route returned HTTP 200 and browser navigation
-to the sign-in form was verified. The Render dashboard validated the seven-service
-Blueprint on the Hobby workspace (no payment method on file). Applying the
-Blueprint still requires its per-service secrets. Until the gateway is connected,
-the Vercel API returns HTTP 503 with `Cache-Control: no-store`; the site cannot
-receive incident reports. This public-repository import supports manual deployment;
-configure the Git provider separately if automatic Render deployment is desired.
-Vercel automatic preview deploys are temporarily disabled.
+## Hosted validation on December 12, 2026
 
-After the gateway is connected, warm the services, seed the demo responders and run:
+All seven Render services returned `UP`. Vercel forwarded the gateway's JSON
+health response with `Cache-Control: no-store`, and the dispatcher board returned
+HTTP 401 to an anonymous request. Application routes on all six downstream
+services also returned HTTP 401 when contacted directly without credentials.
+The browser found and selected the Training
+Square landmark. The hosted gateway requests an uncompressed response from its
+upstream services to keep address and responder requests working through Render.
+
+All six demo responder logins were provisioned. The end-to-end test through
+Vercel created incident **1**, triaged it as a fire, and verified that the nearer
+of two available firefighters, `demo-engine-01`, received the offer. The
+responder accepted, went en route and arrived. The dispatcher resolved and
+closed the case. A separate query in Neon confirmed the closed case, released
+responder and 15 audit events. The case remains available in the admin dashboard.
+
+The separate Java regression run passed all 63 selected tests with zero failures,
+errors or skips. Eight exercised isolated local PostgreSQL fixtures for incident
+handoff, location proximity, dispatch transitions and responder assignment. The
+temporary local database was stopped after the run.
+
+Run the hosted regression after provisioning the demo responders.
 
 ```powershell
 python scripts/check-hosted-workflow.py
@@ -167,5 +203,5 @@ python scripts/check-hosted-workflow.py
 This tests the hosted API through the Vercel site, with separate dispatcher and
 responder logins. It uses the two synthetic fire crews, checks which one receives
 the offer, follows it to closure and checks the audit actors and release of the
-crew. It refuses to dispatch with non-demo responders present. The first hosted
-attempt stopped at the gateway readiness check (HTTP 503); it created no incident.
+crew. It refuses to dispatch with non-demo responders present. The command without
+`--warm-only` creates a synthetic incident and retains its audit history.
